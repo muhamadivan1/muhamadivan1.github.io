@@ -1,0 +1,12 @@
+{
+  "name": "portofolio-muhamad-ivan-fadilah",
+  "version": "1.0.0",
+  "description": "Website portofolio Muhamad Ivan Fadilah (HTML, CSS, JavaScript tanpa framework)",
+  "private": true,
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "test": "node tests/run-tests.mjs"
+  },
+  "author": "Muhamad Ivan Fadilah",
+  "license": "MIT"
+}
