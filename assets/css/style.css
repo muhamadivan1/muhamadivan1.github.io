@@ -1,0 +1,858 @@
+/*
+ * style.css
+ * ---------------------------------------------------------------------------
+ * Seluruh tampilan website. Urutan isi:
+ *   1. Token desain (warna, font, jarak) untuk tema gelap dan terang
+ *   2. Dasar (reset, tipografi, fokus keyboard)
+ *   3. Navigasi atas
+ *   4. Tombol, chip, dan kode
+ *   5. Hero dan demo adapter
+ *   6. Bagian umum, proyek, pengalaman, keahlian, daftar, GitHub, kontak
+ *   7. Dialog (detail proyek dan command palette)
+ *   8. Responsif (HP) dan preferensi gerak
+ *
+ * Konsep visual: "blueprint". Biru tua seperti kertas cetak biru arsitektur,
+ * kuning amber untuk aksi, hijau toska untuk data yang lolos validasi.
+ */
+
+/* ============================ 1. TOKEN ============================ */
+:root {
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  /* Skala huruf (rasio sekitar 1,25) */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-2xl: clamp(2.25rem, 5.5vw, 3.5rem);
+
+  --radius: 6px;
+  --wrap: 1120px;
+}
+
+/* Tema gelap (bawaan) */
+[data-theme="dark"] {
+  --bg: #141a2e;
+  --panel: #1b233b;
+  --panel-2: #222c49;
+  --line: #313d60;
+  --text: #e6eaf3;
+  --muted: #a2adc6;
+  --accent: #f2b134;
+  --accent-ink: #1b1505;
+  --ok: #5fd0bb;
+  --bad: #f58a86;
+  --grid: rgba(255, 255, 255, 0.035);
+  color-scheme: dark;
+}
+
+/* Tema terang */
+[data-theme="light"] {
+  --bg: #f2f4f9;
+  --panel: #ffffff;
+  --panel-2: #e9edf5;
+  --line: #cfd6e4;
+  --text: #172038;
+  --muted: #55607a;
+  --accent: #9a5f00;
+  --accent-ink: #ffffff;
+  --ok: #0c7565;
+  --bad: #b3312c;
+  --grid: rgba(23, 32, 56, 0.045);
+  color-scheme: light;
+}
+
+/* ============================ 2. DASAR ============================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem; /* supaya judul bagian tidak tertutup navigasi */
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  /* Garis kotak halus seperti kertas cetak biru */
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Fokus keyboard selalu terlihat jelas */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: min(100% - 2.5rem, var(--wrap));
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 20;
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+}
+
+/* ============================ 3. NAVIGASI ============================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 3.5rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+.brand-mark {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.nav {
+  display: flex;
+  gap: 1.25rem;
+  margin-left: auto;
+  font-size: var(--text-sm);
+}
+.nav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.25rem 0;
+}
+.nav a:hover {
+  color: var(--text);
+}
+
+.tools {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0 0.625rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+.tool:hover {
+  border-color: var(--muted);
+}
+.tool-palette {
+  color: var(--muted);
+}
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+/* ============================ 4. TOMBOL, CHIP, KODE ============================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--muted);
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+  border-color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.8125em;
+  padding: 0.1rem 0.4rem;
+  background: var(--panel-2);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.chip-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  opacity: 0.7;
+}
+
+/* ============================ 5. HERO DAN DEMO ============================ */
+.hero {
+  padding-block: clamp(3rem, 8vw, 5.5rem) 2rem;
+  display: grid;
+  gap: 3rem;
+}
+
+.hero-intro {
+  max-width: 44rem;
+}
+
+.hero h1 {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.hero-headline {
+  margin-top: 1rem;
+  font-size: var(--text-lg);
+  line-height: 1.35;
+}
+
+.hero-summary {
+  margin-top: 1rem;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+.hero .actions {
+  margin-top: 1.75rem;
+}
+
+/* Kotak demo: satu-satunya elemen yang "ramai" di halaman */
+.demo {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.demo-head {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.demo-head h2 {
+  font-size: var(--text-lg);
+}
+.demo-head p {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  max-width: 78ch;
+}
+
+.demo-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.demo-pane {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.demo-pane + .demo-pane {
+  border-left: 1px solid var(--line);
+}
+
+.pane-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-2);
+  font-size: var(--text-xs);
+}
+.pane-title {
+  color: var(--muted);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+.tab {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: 0.3rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tab[aria-selected="true"] {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.http {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.http[data-kind="ok"] {
+  color: var(--ok);
+}
+.http[data-kind="error"] {
+  color: var(--bad);
+}
+
+#demo-input,
+#demo-output {
+  margin: 0;
+  height: 21rem;
+  padding: 1rem;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  overflow: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+#demo-input {
+  resize: none;
+  width: 100%;
+}
+#demo-input:focus-visible,
+#demo-output:focus-visible {
+  outline-offset: -2px;
+}
+
+.demo-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.demo-note {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+/* ============================ 6. BAGIAN ============================ */
+.section {
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+  border-top: 1px solid var(--line);
+}
+
+.section-head {
+  margin-bottom: 1.5rem;
+}
+.section-head h2 {
+  font-size: var(--text-xl);
+}
+.section-head p {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+/* ---------- Proyek: daftar baris seperti daftar file ---------- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.project-list {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.project-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 9.5rem;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  padding: 1.1rem 1.5rem;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.project:hover {
+  background: var(--panel-2);
+}
+.project:focus-visible {
+  outline-offset: -2px;
+}
+
+.project-main {
+  display: grid;
+  gap: 0.2rem;
+}
+.project-name {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.project-tagline {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.project-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.project-meta {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: end;
+  font-size: var(--text-xs);
+}
+.project-year {
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+
+/* Status proyek: titik warna + teks, jadi tidak bergantung pada warna saja */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.status::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.status-done::before {
+  background: var(--ok);
+}
+.status-active::before {
+  background: var(--accent);
+}
+
+/* ---------- Pengalaman: garis waktu (memang berurutan) ---------- */
+.timeline-item {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 1.5rem;
+  padding-block: 1.1rem;
+}
+.timeline-item + .timeline-item {
+  border-top: 1px dashed var(--line);
+}
+.timeline-period {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  padding-top: 0.15rem;
+}
+.timeline-item h3 {
+  font-size: var(--text-md);
+}
+.timeline-org {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.timeline-item ul {
+  margin-top: 0.5rem;
+  padding-left: 1.1rem;
+  list-style: disc;
+  font-size: var(--text-sm);
+  max-width: 72ch;
+}
+.timeline-item li + li {
+  margin-top: 0.25rem;
+}
+
+/* ---------- Keahlian ---------- */
+.skill-row {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: 1.5rem;
+  padding-block: 0.8rem;
+}
+.skill-row + .skill-row {
+  border-top: 1px dashed var(--line);
+}
+.skill-row dt {
+  font-weight: 500;
+}
+.skill-row dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* ---------- Pendidikan dan sertifikasi ---------- */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+}
+
+.plain-list li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.7rem;
+  font-size: var(--text-sm);
+}
+.plain-list li + li {
+  border-top: 1px dashed var(--line);
+}
+.plain-year {
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+.plain-list div {
+  display: grid;
+  gap: 0.1rem;
+}
+.plain-list div span {
+  color: var(--muted);
+}
+
+/* ---------- GitHub ---------- */
+.repo-list {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.repo-list li {
+  padding: 0.9rem 1.5rem;
+  font-size: var(--text-sm);
+}
+.repo-list li + li {
+  border-top: 1px solid var(--line);
+}
+.repo {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  align-items: baseline;
+}
+.repo-name {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.repo-desc,
+.repo-message {
+  color: var(--muted);
+}
+.repo-meta {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+/* ---------- Kontak dan footer ---------- */
+.contact {
+  padding-bottom: 4rem;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 1.5rem 2.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+/* ============================ 7. DIALOG ============================ */
+.dialog {
+  width: min(100% - 2rem, 46rem);
+  max-height: min(100dvh - 2rem, 46rem);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+}
+.dialog::backdrop {
+  background: rgba(8, 11, 22, 0.65);
+}
+/* Dialog terbuka memakai flex supaya isi bisa digulir dan kepala tetap di atas */
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.dialog-head h2 {
+  font-size: var(--text-xl);
+}
+.dialog-head p {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.dialog-body {
+  padding: 0.5rem 1.5rem 1.5rem;
+  overflow-y: auto;
+}
+
+.detail-block {
+  padding-top: 1.1rem;
+}
+.detail-block h3 {
+  font-size: var(--text-sm);
+  color: var(--accent);
+  margin-bottom: 0.35rem;
+}
+.detail-block p,
+.detail-block li {
+  font-size: var(--text-sm);
+}
+.detail-block ul {
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+.detail-block li + li {
+  margin-top: 0.25rem;
+}
+.stack-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.dialog-foot {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Command palette */
+.palette {
+  width: min(100% - 2rem, 34rem);
+  margin-top: 12vh;
+}
+#palette-input {
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  font-size: var(--text-md);
+  outline: none;
+}
+#palette-list {
+  max-height: 20rem;
+  overflow-y: auto;
+  padding: 0.4rem;
+}
+#palette-list li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+#palette-list li[aria-selected="true"] {
+  background: var(--panel-2);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.palette-group {
+  flex: none;
+  width: 5.5rem;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+#palette-list .palette-empty {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* ============================ 8. RESPONSIF ============================ */
+@media (max-width: 860px) {
+  .nav {
+    display: none; /* di HP, navigasi lewat tombol cari */
+  }
+  .tools {
+    margin-left: auto;
+  }
+  .tool-palette kbd {
+    display: none;
+  }
+  .demo-body {
+    grid-template-columns: 1fr;
+  }
+  .demo-pane + .demo-pane {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  #demo-input,
+  #demo-output {
+    height: 15rem;
+  }
+  .project {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    padding: 1rem 1.1rem;
+  }
+  .project-meta {
+    display: flex;
+    gap: 0.9rem;
+    justify-items: start;
+  }
+  .timeline-item,
+  .skill-row,
+  .repo {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+  .two-col {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .two-col > div + div {
+    margin-top: 2.5rem;
+  }
+  .repo-list li {
+    padding-inline: 1.1rem;
+  }
+}
+
+/* Hormati pengunjung yang mematikan animasi di perangkatnya */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

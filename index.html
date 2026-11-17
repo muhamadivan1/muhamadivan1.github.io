@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<!--
+  index.html
+  Kerangka halaman portofolio. File ini hanya berisi "wadah" kosong.
+  Isinya (proyek, pengalaman, dan lain-lain) diisi oleh assets/js/app.js
+  dari data di assets/js/data.js. Jadi untuk mengubah isi, ubah data.js saja.
+-->
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Muhamad Ivan Fadilah | Portofolio Sistem Informasi</title>
+    <meta name="description" content="Portofolio Muhamad Ivan Fadilah, lulusan S2 Sistem Informasi Telkom University. Backend API, aplikasi web, dan analisis data." />
+
+    <!-- Tampilan saat link dibagikan di WhatsApp atau LinkedIn -->
+    <meta property="og:title" content="Muhamad Ivan Fadilah | Portofolio" />
+    <meta property="og:description" content="Backend API, aplikasi web, dan analisis data. Lulusan S2 Sistem Informasi Telkom University." />
+    <meta property="og:type" content="website" />
+
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+
+    <!-- Font: IBM Plex Sans untuk teks, IBM Plex Mono untuk kode -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="assets/css/style.css" />
+
+    <!-- Pasang tema sebelum halaman digambar supaya tidak berkedip dari terang ke gelap -->
+    <script>
+      (function () {
+        var theme = null;
+        try { theme = localStorage.getItem("theme"); } catch (e) {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Lewati ke isi</a>
+
+    <!-- ===================== NAVIGASI ===================== -->
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="#top" aria-label="Kembali ke atas">
+          <span class="brand-mark" aria-hidden="true">{ }</span>
+          <span class="brand-name">ivan.fadilah</span>
+        </a>
+
+        <nav class="nav" aria-label="Navigasi utama">
+          <a href="#proyek" data-i18n="nav_projects"></a>
+          <a href="#pengalaman" data-i18n="nav_experience"></a>
+          <a href="#keahlian" data-i18n="nav_skills"></a>
+          <a href="#kontak" data-i18n="nav_contact"></a>
+        </nav>
+
+        <div class="tools">
+          <button class="tool tool-palette" id="btn-palette" type="button">
+            <span data-i18n="palette_open"></span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <button class="tool" id="btn-lang" type="button"></button>
+          <button class="tool" id="btn-theme" type="button" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ===================== HERO + DEMO ADAPTER ===================== -->
+      <section class="hero wrap" id="top">
+        <div class="hero-intro">
+          <h1 id="hero-name"></h1>
+          <p class="hero-headline" id="hero-headline"></p>
+          <p class="hero-summary" id="hero-summary"></p>
+          <div class="actions" id="hero-actions"></div>
+        </div>
+
+        <!-- Demo interaktif: payload berbeda -> satu skema kanonik -->
+        <div class="demo" aria-labelledby="demo-title">
+          <div class="demo-head">
+            <h2 id="demo-title" data-i18n="demo_title"></h2>
+            <p data-i18n="demo_lead"></p>
+          </div>
+
+          <div class="demo-body">
+            <div class="demo-pane">
+              <div class="pane-bar">
+                <span class="pane-title" data-i18n="demo_input"></span>
+                <div class="tabs" role="tablist" id="demo-tabs"></div>
+              </div>
+              <textarea id="demo-input" spellcheck="false" aria-label="Payload JSON"></textarea>
+            </div>
+
+            <div class="demo-pane">
+              <div class="pane-bar">
+                <span class="pane-title" data-i18n="demo_output"></span>
+                <span class="http" id="demo-status"></span>
+              </div>
+              <pre id="demo-output" aria-live="polite" tabindex="0"></pre>
+            </div>
+          </div>
+
+          <div class="demo-foot">
+            <button class="btn btn-primary" id="demo-send" type="button" data-i18n="demo_send"></button>
+            <button class="btn" id="demo-reset" type="button" data-i18n="demo_reset"></button>
+            <span class="demo-note" data-i18n="demo_note"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== PROYEK ===================== -->
+      <section class="section wrap" id="proyek">
+        <div class="section-head">
+          <h2 data-i18n="projects_title"></h2>
+          <p data-i18n="projects_lead"></p>
+        </div>
+        <div class="filters" id="project-filters" role="group" aria-label="Filter proyek"></div>
+        <ul class="project-list" id="project-list"></ul>
+      </section>
+
+      <!-- ===================== PENGALAMAN ===================== -->
+      <section class="section wrap" id="pengalaman">
+        <div class="section-head"><h2 data-i18n="experience_title"></h2></div>
+        <ol class="timeline" id="experience-list"></ol>
+      </section>
+
+      <!-- ===================== KEAHLIAN ===================== -->
+      <section class="section wrap" id="keahlian">
+        <div class="section-head"><h2 data-i18n="skills_title"></h2></div>
+        <dl class="skills" id="skill-list"></dl>
+      </section>
+
+      <!-- ===================== PENDIDIKAN + SERTIFIKASI ===================== -->
+      <section class="section wrap two-col" id="pendidikan">
+        <div>
+          <div class="section-head"><h2 data-i18n="education_title"></h2></div>
+          <ul class="plain-list" id="education-list"></ul>
+        </div>
+        <div>
+          <div class="section-head"><h2 data-i18n="cert_title"></h2></div>
+          <ul class="plain-list" id="cert-list"></ul>
+        </div>
+      </section>
+
+      <!-- ===================== GITHUB ===================== -->
+      <section class="section wrap" id="github">
+        <div class="section-head"><h2 data-i18n="github_title"></h2></div>
+        <ul class="repo-list" id="repo-list"></ul>
+      </section>
+
+      <!-- ===================== KONTAK ===================== -->
+      <section class="section wrap contact" id="kontak">
+        <div class="section-head">
+          <h2 data-i18n="contact_title"></h2>
+          <p data-i18n="contact_lead"></p>
+        </div>
+        <div class="actions" id="contact-actions"></div>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <span>© <span id="year"></span> Muhamad Ivan Fadilah. <span data-i18n="footer"></span></span>
+      <a id="footer-source" href="https://github.com/muhamadivan1" data-i18n="footer_source"></a>
+    </footer>
+
+    <!-- Jendela detail proyek (diisi oleh app.js) -->
+    <dialog class="dialog" id="project-dialog" aria-labelledby="dialog-title"></dialog>
+
+    <!-- Command palette: Ctrl+K atau tombol "/" -->
+    <dialog class="dialog palette" id="palette" aria-label="Command palette">
+      <input id="palette-input" type="text" autocomplete="off" />
+      <ul id="palette-list" role="listbox"></ul>
+    </dialog>
+
+    <!-- Urutan penting: data dan i18n dulu, baru logika, terakhir app.js -->
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/i18n.js"></script>
+    <script src="assets/js/adapter-demo.js"></script>
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>

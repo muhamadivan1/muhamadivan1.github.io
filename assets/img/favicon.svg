@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Ikon tab: kurung kurawal di atas latar biru tua -->
+  <rect width="32" height="32" rx="7" fill="#141a2e"/>
+  <path d="M12 7c-3 0-4 1.500-4 4v2.500c0 1.500-.800 2.500-2 2.500 1.200 0 2 1 2 2.500V21c0 2.500 1 4 4 4M20 7c3 0 4 1.500 4 4v2.500c0 1.500.800 2.500 2 2.500-1.200 0-2 1-2 2.500V21c0 2.500-1 4-4 4" fill="none" stroke="#f2b134" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
