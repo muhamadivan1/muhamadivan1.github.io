@@ -7,6 +7,7 @@
  *   A. Kelengkapan isi data.js (supaya tidak ada bagian kosong di website)
  *   B. Kelengkapan teks dua bahasa di i18n.js
  *   C. Logika demo adapter (pemetaan, validasi, deduplikasi)
+ *   D. Pengurutan proyek dari GitHub (memakai data tiruan di tests/fixtures)
  */
 
 import assert from "node:assert/strict";
@@ -16,6 +17,8 @@ const require = createRequire(import.meta.url);
 const PORTFOLIO = require("../assets/js/data.js");
 const { UI_TEXT } = require("../assets/js/i18n.js");
 const Demo = require("../assets/js/adapter-demo.js");
+const Gh = require("../assets/js/github-projects.js");
+const REPOS = require("./fixtures/github-repos.json");
 
 let passed = 0;
 let failed = 0;
@@ -59,7 +62,9 @@ await test("setiap proyek lengkap dan id-nya unik", () => {
   for (const project of PORTFOLIO.projects) {
     assert.ok(!ids.has(project.id), `id proyek ganda: ${project.id}`);
     ids.add(project.id);
-    assert.ok(["backend", "web", "data"].includes(project.category), `${project.id}: kategori tidak dikenal`);
+    assert.ok(["backend", "web", "data", "ai"].includes(project.category), `${project.id}: kategori tidak dikenal`);
+    assert.ok(Number.isInteger(project.boost) && project.boost >= 0 && project.boost <= 40, `${project.id}: boost harus 0 sampai 40`);
+    assert.equal(typeof project.repoName, "string", `${project.id}: repoName harus ada (boleh "")`);
     assert.ok(["done", "active", "prototype"].includes(project.status), `${project.id}: status tidak dikenal`);
     assert.ok(project.stack.length > 0, `${project.id}: stack kosong`);
     for (const field of ["tagline", "problem", "solution", "role", "highlights"]) {
@@ -152,6 +157,73 @@ await test("rekaman ganda hanya disimpan sekali", async () => {
 await test("payload yang tidak dikenali menghasilkan 422", async () => {
   const result = await Demo.ingest({ foo: "bar" }, NOW);
   assert.equal(result.status, 422);
+});
+
+
+console.log("\nD. Pengurutan proyek dari GitHub");
+
+const TODAY = new Date("2026-11-22T05:00:00Z");
+const ranked = Gh.buildProjectList(PORTFOLIO.projects, REPOS, PORTFOLIO.ranking, TODAY);
+const names = ranked.map((p) => p.name);
+
+await test("tanpa data GitHub, semua proyek kurasi tetap tampil", () => {
+  const offline = Gh.buildProjectList(PORTFOLIO.projects, null, PORTFOLIO.ranking, TODAY);
+  assert.equal(offline.length, PORTFOLIO.projects.length);
+});
+
+await test("skor diurutkan dari terbesar ke terkecil", () => {
+  for (let i = 1; i < ranked.length; i += 1) assert.ok(ranked[i - 1].score >= ranked[i].score, `${ranked[i - 1].name} < ${ranked[i].name}`);
+});
+
+await test("proyek tesis berada di urutan pertama", () => {
+  assert.equal(ranked[0].id, "flowbeat");
+});
+
+await test("repo baru di GitHub otomatis masuk daftar proyek", () => {
+  assert.ok(names.includes("huawei-aiops-telemetry-sentinel"));
+  assert.ok(names.includes("aiops-lab"));
+});
+
+await test("repo kurasi tidak muncul dua kali dan link diambil dari GitHub", () => {
+  assert.equal(names.filter((n) => /rekap/i.test(n)).length, 1);
+  const rekap = ranked.find((p) => p.id === "rekap-lamaran");
+  assert.equal(rekap.repo, "https://github.com/muhamadivan1/rekap-lamaran");
+  assert.equal(rekap.demo, "https://muhamadivan1.github.io/rekap-lamaran/");
+});
+
+await test("fork, arsip, tanpa deskripsi, dikecualikan, dan topik hide-portfolio tidak tampil", () => {
+  for (const hidden of ["contoh-fork", "contoh-arsip", "devlearn", "muhamadivan1.github.io", "contoh-disembunyikan"]) {
+    assert.ok(!names.includes(hidden), `${hidden} seharusnya tersembunyi`);
+  }
+});
+
+await test("repo otomatis di bawah skor minimum tersaring", () => {
+  assert.ok(!names.includes("laracamp"));
+});
+
+await test("topik featured menaikkan repo ke atas", () => {
+  const boosted = REPOS.map((r) => (r.name === "map-kuliah" ? { ...r, topics: ["featured"] } : r));
+  const list = Gh.buildProjectList(PORTFOLIO.projects, boosted, PORTFOLIO.ranking, TODAY);
+  const before = names.indexOf("map-kuliah");
+  const after = list.findIndex((p) => p.name === "map-kuliah");
+  assert.ok(after < before, `posisi ${before} -> ${after}`);
+});
+
+await test("kategori repo otomatis terbaca, dan topik category-xxx bisa memaksa", () => {
+  assert.equal(ranked.find((p) => p.name === "aiops-lab").category, "ai");
+  const forced = Gh.categorize({ name: "x", topics: ["category-data"] }, PORTFOLIO.ranking);
+  assert.equal(forced, "data");
+});
+
+await test("setiap skor punya alasan yang bisa dibaca", () => {
+  for (const p of ranked) assert.ok(p.reasons.length > 0, p.name);
+});
+
+await test("aktivitas terbaru diurutkan berdasarkan waktu push, tanpa fork", () => {
+  const latest = Gh.latestRepos(REPOS, 6).map((r) => r.name);
+  assert.equal(latest[0], "map-kuliah");
+  assert.ok(!latest.includes("contoh-fork"));
+  assert.equal(latest.length, 6);
 });
 
 console.log(`\nHasil: ${passed} lulus, ${failed} gagal\n`);
