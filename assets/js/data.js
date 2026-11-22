@@ -39,13 +39,21 @@ const PORTFOLIO = {
 
   /* ----------------------------------------------------------------------- */
   /* PROYEK                                                                  */
-  /* category: "backend" | "web" | "data"                                    */
+  /* category: "backend" | "web" | "data" | "ai"                             */
   /* status:   "done" | "active" | "prototype"                               */
+  /* repoName: nama repository GitHub. Jika cocok, link dan tanggal diambil  */
+  /*           otomatis dari GitHub dan repo itu tidak muncul dua kali.      */
+  /* boost:    bobot kurasi 0 sampai 40 untuk pengurutan (lihat ranking).    */
+  /*                                                                         */
+  /* Repository GitHub yang TIDAK ada di daftar ini tetap muncul otomatis    */
+  /* di bagian Proyek, selama punya deskripsi dan tidak dikecualikan.        */
   /* ----------------------------------------------------------------------- */
   projects: [
     {
       id: "flowbeat",
       name: "Flowbeat",
+      repoName: "flowbeat-tesis", // nama repository di GitHub ("" jika belum ada)
+      boost: 40, // bobot kurasi 0 sampai 40, makin besar makin ke atas
       category: "backend",
       status: "done",
       year: "2025 - 2026",
@@ -86,6 +94,8 @@ const PORTFOLIO = {
     {
       id: "kasir-toko-mahyu",
       name: "Kasir Toko Mahyu",
+      repoName: "kasir-toko-mahyu", // nama repository di GitHub ("" jika belum ada)
+      boost: 30, // bobot kurasi 0 sampai 40, makin besar makin ke atas
       category: "web",
       status: "active",
       year: "2026",
@@ -126,6 +136,8 @@ const PORTFOLIO = {
     {
       id: "lifetrack",
       name: "LifeTrack",
+      repoName: "lifetrack", // nama repository di GitHub ("" jika belum ada)
+      boost: 15, // bobot kurasi 0 sampai 40, makin besar makin ke atas
       category: "web",
       status: "done",
       year: "2026",
@@ -166,6 +178,8 @@ const PORTFOLIO = {
     {
       id: "rekap-lamaran",
       name: "Rekap Lamaran",
+      repoName: "rekap-lamaran", // nama repository di GitHub ("" jika belum ada)
+      boost: 15, // bobot kurasi 0 sampai 40, makin besar makin ke atas
       category: "web",
       status: "done",
       year: "2026",
@@ -206,6 +220,8 @@ const PORTFOLIO = {
     {
       id: "review-data-santunan",
       name: "Accident Compensation Data Review",
+      repoName: "", // nama repository di GitHub ("" jika belum ada)
+      boost: 20, // bobot kurasi 0 sampai 40, makin besar makin ke atas
       category: "data",
       status: "done",
       year: "2026",
@@ -244,6 +260,8 @@ const PORTFOLIO = {
     {
       id: "penggilingan-padi",
       name: "Sistem Pesanan Penggilingan Padi",
+      repoName: "", // nama repository di GitHub ("" jika belum ada)
+      boost: 10, // bobot kurasi 0 sampai 40, makin besar makin ke atas
       category: "web",
       status: "prototype",
       year: "2026",
@@ -280,6 +298,78 @@ const PORTFOLIO = {
       demo: "",
     },
   ],
+
+
+  /* ----------------------------------------------------------------------- */
+  /* PENGURUTAN PROYEK                                                       */
+  /* Dipakai oleh github-projects.js. Buka website dengan alamat             */
+  /* https://muhamadivan1.github.io/?ranking lalu tekan F12 > Console untuk  */
+  /* melihat tabel skor dan alasannya.                                       */
+  /* ----------------------------------------------------------------------- */
+  ranking: {
+    // Repository yang tidak pernah tampil di bagian Proyek.
+    exclude: ["muhamadivan1.github.io", "devlearn"],
+
+    // Topik GitHub sebagai tombol kendali (pasang di halaman repo > About > Topics).
+    portfolioTopic: "portfolio", // menambah skor
+    featuredTopic: "featured", // menambah skor besar, untuk proyek andalan
+    hideTopic: "hide-portfolio", // menyembunyikan repo dari bagian Proyek
+
+    // Jumlah proyek yang tampil sebelum tombol "Tampilkan semua".
+    maxVisible: 6,
+
+    // Skor minimum agar repo otomatis (yang tidak ada di daftar projects) tampil.
+    // Proyek di daftar projects selalu tampil.
+    minScore: 15,
+
+    // Kata kunci yang mencerminkan profil lulusan S2 Sistem Informasi
+    // (Enterprise System Development). Satu kata kunci dihitung sekali.
+    // Tulis huruf kecil, satu kata tanpa spasi atau tanda hubung.
+    profileKeywords: [
+      {
+        weight: 6, // inti: integrasi sistem dan backend
+        keywords: ["api", "backend", "laravel", "flask", "fastapi", "integration", "integrasi", "interoperability", "canonical", "adapter", "middleware", "fhir", "iomt", "erp", "odoo", "enterprise"],
+      },
+      {
+        weight: 5, // data
+        keywords: ["data", "sql", "mysql", "postgresql", "sqlite", "analytics", "analysis", "analisis", "dashboard", "pandas", "etl", "pipeline", "reconciliation", "rekonsiliasi"],
+      },
+      {
+        weight: 4, // AI dan machine learning
+        keywords: ["ai", "ml", "machine", "llm", "rag", "aiops", "anomaly", "forecasting", "nlp"],
+      },
+      {
+        weight: 2, // aplikasi umum
+        keywords: ["pos", "kasir", "pwa", "offline", "tracker", "web", "aplikasi", "app"],
+      },
+    ],
+
+    weights: {
+      relevanceMax: 35, // batas atas skor kecocokan kata kunci
+      featuredTopic: 25,
+      portfolioTopic: 10,
+      description: 5,
+      demo: 8, // ada link demo atau kolom Website di repo
+      perStar: 2,
+      starsMax: 6,
+    },
+
+    // Tambahan skor berdasarkan kapan terakhir di-push.
+    recency: [
+      { days: 30, points: 8 },
+      { days: 90, points: 5 },
+      { days: 365, points: 2 },
+    ],
+
+    // Kategori untuk repo otomatis. Aturan pertama yang cocok dipakai.
+    // Paksa kategori lewat topik GitHub, misalnya "category-data".
+    categoryRules: [
+      { category: "ai", keywords: ["ai", "ml", "machine", "llm", "rag", "aiops", "anomaly", "nlp"] },
+      { category: "data", keywords: ["data", "sql", "analytics", "analysis", "analisis", "dashboard", "pandas", "etl"] },
+      { category: "backend", keywords: ["api", "backend", "laravel", "flask", "fastapi", "middleware"] },
+    ],
+    defaultCategory: "web",
+  },
 
   /* ----------------------------------------------------------------------- */
   /* PENGALAMAN (urut dari yang terbaru)                                     */
