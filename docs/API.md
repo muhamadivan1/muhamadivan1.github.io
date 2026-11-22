@@ -1,0 +1,107 @@
+# Dokumentasi API
+
+Website ini tidak punya backend sendiri. Ada dua jenis antarmuka yang perlu didokumentasikan:
+
+1. **API eksternal** yang dipanggil website, yaitu GitHub REST API.
+2. **API internal**, yaitu fungsi publik di modul JavaScript yang dipakai antar file dan diuji oleh `npm test`.
+
+## 1. API eksternal: GitHub REST API
+
+### Daftar repository publik
+
+```
+GET https://api.github.com/users/{username}/repos?sort=pushed&per_page=100
+```
+
+| Bagian | Nilai |
+|---|---|
+| Dipanggil oleh | `loadRepos()` di `assets/js/app.js` |
+| `username` | `PORTFOLIO.profile.githubUser`, saat ini `muhamadivan1` |
+| `sort=pushed` | Urut dari yang terakhir di-push |
+| `per_page=100` | Maksimal 100 repository dalam satu permintaan |
+| Autentikasi | Tidak ada. Hanya repository publik yang terbaca |
+| Batas permintaan | Tanpa autentikasi, GitHub membatasi per alamat IP, sekitar 60 permintaan per jam ([dokumentasi GitHub](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)) |
+| Cache | Hasil disimpan 30 menit di `sessionStorage`, jadi satu pengunjung biasanya hanya memakai satu permintaan |
+
+Contoh potongan respons (hanya kolom yang dipakai):
+
+```json
+[
+  {
+    "name": "rekap-lamaran",
+    "description": "Aplikasi web dwibahasa untuk mencatat dan memantau lamaran kerja",
+    "language": "JavaScript",
+    "topics": ["javascript", "portfolio"],
+    "stargazers_count": 1,
+    "homepage": "https://muhamadivan1.github.io/rekap-lamaran/",
+    "html_url": "https://github.com/muhamadivan1/rekap-lamaran",
+    "fork": false,
+    "archived": false,
+    "created_at": "2026-11-15T00:00:00Z",
+    "pushed_at": "2026-11-17T04:00:00Z"
+  }
+]
+```
+
+Penanganan hasil:
+
+| Kondisi | Perilaku website |
+|---|---|
+| `200 OK` | Bagian Proyek disusun ulang berdasarkan skor, Aktivitas diisi 6 repository terbaru |
+| Kode selain 2xx (misalnya `403` karena batas permintaan) | Proyek tetap berisi proyek kurasi, Aktivitas menampilkan pesan dan link profil |
+| Tidak ada internet | Sama seperti baris di atas |
+
+## 2. API internal
+
+### `github-projects.js` (objek global `GithubProjects`)
+
+| Fungsi | Masukan | Keluaran | Keterangan |
+|---|---|---|---|
+| `buildProjectList(curated, rawRepos, config, now?)` | `PORTFOLIO.projects`, respons GitHub atau `null`, `PORTFOLIO.ranking`, tanggal acuan | Daftar `RANKED_PROJECT` terurut | Fungsi utama. `rawRepos = null` berarti hanya proyek kurasi |
+| `scoreItem(item, config, now?)` | Satu proyek | `{ score, reasons }` | Rincian skor bisa dibaca manusia |
+| `categorize(item, config)` | Satu proyek | `"backend"`, `"web"`, `"data"`, atau `"ai"` | Topik `category-*` selalu menang |
+| `isEligible(repo, config)` | Repository yang sudah dinormalisasi | `true` atau `false` | Saringan fork, arsip, exclude, `hide-portfolio`, tanpa deskripsi |
+| `normalizeRepo(repo)` | Satu objek respons GitHub | `GITHUB_REPO` | Lihat [DATA_MODEL.md](DATA_MODEL.md) |
+| `latestRepos(rawRepos, limit?)` | Respons GitHub | Daftar repository | Untuk bagian Aktivitas, urut waktu push, tanpa fork |
+
+Rumus skor:
+
+```
+skor = boost
+     + min(jumlah bobot kata kunci yang cocok, relevanceMax)
+     + featuredTopic jika bertopik featured
+     + portfolioTopic jika bertopik portfolio
+     + description jika ada deskripsi
+     + demo jika ada demo
+     + min(bintang × perStar, starsMax)
+     + poin keaktifan (berdasarkan hari sejak push terakhir)
+```
+
+Semua angka di atas diatur di `PORTFOLIO.ranking`.
+
+### `adapter-demo.js` (objek global `AdapterDemo`)
+
+Meniru endpoint `POST /api/v1/ingest` pada proyek tesis Flowbeat.
+
+| Fungsi | Masukan | Keluaran |
+|---|---|---|
+| `ingest(payload, now?)` | Objek JSON payload tensimeter | `Promise<{ status, body }>` |
+| `DataQualityService.check(record, now?)` | Satu rekaman kanonik | Daftar alasan penolakan, kosong jika lolos |
+
+Kontrak respons `ingest()`:
+
+| Status | Kapan | Isi `body` |
+|---|---|---|
+| `201` | Minimal satu rekaman tersimpan | `adapter`, `stored`, `rejected`, `processing_ms`, `data`, `anomalies` |
+| `422` | Semua rekaman ditolak | Sama seperti di atas, `stored` bernilai 0 |
+| `422` | Tidak ada adapter yang mengenali payload | `message` |
+
+Status `400` untuk JSON yang tidak valid dibuat oleh `runDemo()` di `app.js`, bukan oleh `ingest()`.
+
+### `i18n.js` (objek global `I18n`)
+
+| Fungsi | Keterangan |
+|---|---|
+| `I18n.t(key)` | Teks antarmuka sesuai bahasa aktif |
+| `I18n.pick(value)` | Memilih `value.id` atau `value.en` |
+| `I18n.setLang(lang)` | Mengganti bahasa dan menyimpannya di `localStorage` |
