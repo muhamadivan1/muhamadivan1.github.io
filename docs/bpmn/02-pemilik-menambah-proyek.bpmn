@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Proses_TambahProyek" targetNamespace="https://muhamadivan1.github.io/bpmn">
+  <bpmn:collaboration id="Collab_Proses_TambahProyek">
+    <bpmn:participant id="Pool_Proses_TambahProyek" name="Pemilik menambah proyek ke portofolio" processRef="Proses_TambahProyek" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proses_TambahProyek" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Proses_TambahProyek">
+      <bpmn:lane id="Lane_Proses_TambahProyek_0" name="Pemilik (Ivan)">
+        <bpmn:flowNodeRef>Proses_TambahProyek_s1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_TambahProyek_t1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_TambahProyek_t2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_TambahProyek_g1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_TambahProyek_t3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_TambahProyek_t4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_TambahProyek_t5</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Proses_TambahProyek_1" name="GitHub">
+        <bpmn:flowNodeRef>Proses_TambahProyek_t6</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Proses_TambahProyek_2" name="Website portofolio">
+        <bpmn:flowNodeRef>Proses_TambahProyek_t7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_TambahProyek_g2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_TambahProyek_t8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_TambahProyek_e1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_TambahProyek_e2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Proses_TambahProyek_s1" name="Proyek baru siap dipublikasikan">
+      <bpmn:outgoing>Proses_TambahProyek_Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Proses_TambahProyek_t1" name="Push ke repository publik">
+      <bpmn:incoming>Proses_TambahProyek_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Proses_TambahProyek_Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Proses_TambahProyek_t2" name="Isi deskripsi, Website, dan topik">
+      <bpmn:incoming>Proses_TambahProyek_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Proses_TambahProyek_Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Proses_TambahProyek_g1" name="Proyek andalan?">
+      <bpmn:incoming>Proses_TambahProyek_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Proses_TambahProyek_Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Proses_TambahProyek_Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Proses_TambahProyek_t3" name="Tambah blok di data.js (repoName, boost)">
+      <bpmn:incoming>Proses_TambahProyek_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Proses_TambahProyek_Flow_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Proses_TambahProyek_t4" name="Jalankan npm test">
+      <bpmn:incoming>Proses_TambahProyek_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Proses_TambahProyek_Flow_7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Proses_TambahProyek_t5" name="Commit dan push repo portofolio">
+      <bpmn:incoming>Proses_TambahProyek_Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Proses_TambahProyek_Flow_8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Proses_TambahProyek_t6" name="GitHub Pages menerbitkan ulang">
+      <bpmn:incoming>Proses_TambahProyek_Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Proses_TambahProyek_Flow_9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Proses_TambahProyek_t7" name="Ambil repository saat dikunjungi">
+      <bpmn:incoming>Proses_TambahProyek_Flow_5</bpmn:incoming>
+      <bpmn:incoming>Proses_TambahProyek_Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Proses_TambahProyek_Flow_10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Proses_TambahProyek_g2" name="Lolos saringan dan skor minimum?">
+      <bpmn:incoming>Proses_TambahProyek_Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Proses_TambahProyek_Flow_11</bpmn:outgoing>
+      <bpmn:outgoing>Proses_TambahProyek_Flow_13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Proses_TambahProyek_t8" name="Tampilkan di Proyek sesuai skor">
+      <bpmn:incoming>Proses_TambahProyek_Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Proses_TambahProyek_Flow_12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Proses_TambahProyek_e1" name="Proyek tampil">
+      <bpmn:incoming>Proses_TambahProyek_Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Proses_TambahProyek_e2" name="Hanya di Aktivitas GitHub">
+      <bpmn:incoming>Proses_TambahProyek_Flow_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Proses_TambahProyek_Flow_1" sourceRef="Proses_TambahProyek_s1" targetRef="Proses_TambahProyek_t1" />
+    <bpmn:sequenceFlow id="Proses_TambahProyek_Flow_2" sourceRef="Proses_TambahProyek_t1" targetRef="Proses_TambahProyek_t2" />
+    <bpmn:sequenceFlow id="Proses_TambahProyek_Flow_3" sourceRef="Proses_TambahProyek_t2" targetRef="Proses_TambahProyek_g1" />
+    <bpmn:sequenceFlow id="Proses_TambahProyek_Flow_4" name="Ya" sourceRef="Proses_TambahProyek_g1" targetRef="Proses_TambahProyek_t3" />
+    <bpmn:sequenceFlow id="Proses_TambahProyek_Flow_5" name="Tidak" sourceRef="Proses_TambahProyek_g1" targetRef="Proses_TambahProyek_t7" />
+    <bpmn:sequenceFlow id="Proses_TambahProyek_Flow_6" sourceRef="Proses_TambahProyek_t3" targetRef="Proses_TambahProyek_t4" />
+    <bpmn:sequenceFlow id="Proses_TambahProyek_Flow_7" sourceRef="Proses_TambahProyek_t4" targetRef="Proses_TambahProyek_t5" />
+    <bpmn:sequenceFlow id="Proses_TambahProyek_Flow_8" sourceRef="Proses_TambahProyek_t5" targetRef="Proses_TambahProyek_t6" />
+    <bpmn:sequenceFlow id="Proses_TambahProyek_Flow_9" sourceRef="Proses_TambahProyek_t6" targetRef="Proses_TambahProyek_t7" />
+    <bpmn:sequenceFlow id="Proses_TambahProyek_Flow_10" sourceRef="Proses_TambahProyek_t7" targetRef="Proses_TambahProyek_g2" />
+    <bpmn:sequenceFlow id="Proses_TambahProyek_Flow_11" name="Ya" sourceRef="Proses_TambahProyek_g2" targetRef="Proses_TambahProyek_t8" />
+    <bpmn:sequenceFlow id="Proses_TambahProyek_Flow_12" sourceRef="Proses_TambahProyek_t8" targetRef="Proses_TambahProyek_e1" />
+    <bpmn:sequenceFlow id="Proses_TambahProyek_Flow_13" name="Tidak" sourceRef="Proses_TambahProyek_g2" targetRef="Proses_TambahProyek_e2" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Proses_TambahProyek">
+    <bpmndi:BPMNPlane id="Plane_Proses_TambahProyek" bpmnElement="Collab_Proses_TambahProyek">
+      <bpmndi:BPMNShape id="Pool_Proses_TambahProyek_di" bpmnElement="Pool_Proses_TambahProyek" isHorizontal="true">
+        <dc:Bounds x="40" y="40" width="2335" height="660" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Proses_TambahProyek_0_di" bpmnElement="Lane_Proses_TambahProyek_0" isHorizontal="true">
+        <dc:Bounds x="70" y="40" width="2305" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Proses_TambahProyek_1_di" bpmnElement="Lane_Proses_TambahProyek_1" isHorizontal="true">
+        <dc:Bounds x="70" y="260" width="2305" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Proses_TambahProyek_2_di" bpmnElement="Lane_Proses_TambahProyek_2" isHorizontal="true">
+        <dc:Bounds x="70" y="480" width="2305" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_TambahProyek_s1_di" bpmnElement="Proses_TambahProyek_s1">
+        <dc:Bounds x="182" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="150" y="174" width="100" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_TambahProyek_t1_di" bpmnElement="Proses_TambahProyek_t1">
+        <dc:Bounds x="315" y="105" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_TambahProyek_t2_di" bpmnElement="Proses_TambahProyek_t2">
+        <dc:Bounds x="500" y="105" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_TambahProyek_g1_di" bpmnElement="Proses_TambahProyek_g1" isMarkerVisible="true">
+        <dc:Bounds x="730" y="125" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="705" y="79" width="100" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_TambahProyek_t3_di" bpmnElement="Proses_TambahProyek_t3">
+        <dc:Bounds x="870" y="105" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_TambahProyek_t4_di" bpmnElement="Proses_TambahProyek_t4">
+        <dc:Bounds x="1055" y="105" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_TambahProyek_t5_di" bpmnElement="Proses_TambahProyek_t5">
+        <dc:Bounds x="1240" y="105" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_TambahProyek_t6_di" bpmnElement="Proses_TambahProyek_t6">
+        <dc:Bounds x="1425" y="325" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_TambahProyek_t7_di" bpmnElement="Proses_TambahProyek_t7">
+        <dc:Bounds x="1610" y="545" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_TambahProyek_g2_di" bpmnElement="Proses_TambahProyek_g2" isMarkerVisible="true">
+        <dc:Bounds x="1840" y="565" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1815" y="519" width="100" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_TambahProyek_t8_di" bpmnElement="Proses_TambahProyek_t8">
+        <dc:Bounds x="1980" y="500" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_TambahProyek_e1_di" bpmnElement="Proses_TambahProyek_e1">
+        <dc:Bounds x="2217" y="527" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2185" y="569" width="100" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_TambahProyek_e2_di" bpmnElement="Proses_TambahProyek_e2">
+        <dc:Bounds x="2032" y="627" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2000" y="669" width="100" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Proses_TambahProyek_Flow_1_di" bpmnElement="Proses_TambahProyek_Flow_1">
+        <di:waypoint x="218" y="150" />
+        <di:waypoint x="315" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_TambahProyek_Flow_2_di" bpmnElement="Proses_TambahProyek_Flow_2">
+        <di:waypoint x="455" y="150" />
+        <di:waypoint x="500" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_TambahProyek_Flow_3_di" bpmnElement="Proses_TambahProyek_Flow_3">
+        <di:waypoint x="640" y="150" />
+        <di:waypoint x="730" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_TambahProyek_Flow_4_di" bpmnElement="Proses_TambahProyek_Flow_4">
+        <di:waypoint x="780" y="150" />
+        <di:waypoint x="870" y="150" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="790" y="130" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_TambahProyek_Flow_5_di" bpmnElement="Proses_TambahProyek_Flow_5">
+        <di:waypoint x="755" y="175" />
+        <di:waypoint x="755" y="590" />
+        <di:waypoint x="1610" y="590" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="767" y="572" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_TambahProyek_Flow_6_di" bpmnElement="Proses_TambahProyek_Flow_6">
+        <di:waypoint x="1010" y="150" />
+        <di:waypoint x="1055" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_TambahProyek_Flow_7_di" bpmnElement="Proses_TambahProyek_Flow_7">
+        <di:waypoint x="1195" y="150" />
+        <di:waypoint x="1240" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_TambahProyek_Flow_8_di" bpmnElement="Proses_TambahProyek_Flow_8">
+        <di:waypoint x="1380" y="150" />
+        <di:waypoint x="1402" y="150" />
+        <di:waypoint x="1402" y="370" />
+        <di:waypoint x="1425" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_TambahProyek_Flow_9_di" bpmnElement="Proses_TambahProyek_Flow_9">
+        <di:waypoint x="1565" y="370" />
+        <di:waypoint x="1587" y="370" />
+        <di:waypoint x="1587" y="590" />
+        <di:waypoint x="1610" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_TambahProyek_Flow_10_di" bpmnElement="Proses_TambahProyek_Flow_10">
+        <di:waypoint x="1750" y="590" />
+        <di:waypoint x="1840" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_TambahProyek_Flow_11_di" bpmnElement="Proses_TambahProyek_Flow_11">
+        <di:waypoint x="1890" y="590" />
+        <di:waypoint x="1935" y="590" />
+        <di:waypoint x="1935" y="545" />
+        <di:waypoint x="1980" y="545" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1943" y="525" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_TambahProyek_Flow_12_di" bpmnElement="Proses_TambahProyek_Flow_12">
+        <di:waypoint x="2120" y="545" />
+        <di:waypoint x="2217" y="545" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_TambahProyek_Flow_13_di" bpmnElement="Proses_TambahProyek_Flow_13">
+        <di:waypoint x="1890" y="590" />
+        <di:waypoint x="1961" y="590" />
+        <di:waypoint x="1961" y="645" />
+        <di:waypoint x="2032" y="645" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1969" y="625" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

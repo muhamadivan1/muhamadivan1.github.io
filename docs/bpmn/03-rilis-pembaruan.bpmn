@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Proses_Rilis" targetNamespace="https://muhamadivan1.github.io/bpmn">
+  <bpmn:collaboration id="Collab_Proses_Rilis">
+    <bpmn:participant id="Pool_Proses_Rilis" name="Rilis pembaruan website (commit sampai tayang)" processRef="Proses_Rilis" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proses_Rilis" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Proses_Rilis">
+      <bpmn:lane id="Lane_Proses_Rilis_0" name="Pemilik (Ivan)">
+        <bpmn:flowNodeRef>Proses_Rilis_s1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_Rilis_t1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_Rilis_t2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_Rilis_g1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_Rilis_t3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_Rilis_t4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_Rilis_t5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_Rilis_t7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_Rilis_e1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Proses_Rilis_1" name="GitHub">
+        <bpmn:flowNodeRef>Proses_Rilis_t6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_Rilis_g2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_Rilis_t8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Proses_Rilis_e2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Proses_Rilis_s1" name="Perubahan siap">
+      <bpmn:outgoing>Proses_Rilis_Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Proses_Rilis_t1" name="Tarik perubahan terbaru (git pull)">
+      <bpmn:incoming>Proses_Rilis_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Proses_Rilis_Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Proses_Rilis_t2" name="Jalankan npm test">
+      <bpmn:incoming>Proses_Rilis_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Proses_Rilis_Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Proses_Rilis_g1" name="Semua test lulus?">
+      <bpmn:incoming>Proses_Rilis_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Proses_Rilis_Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Proses_Rilis_Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Proses_Rilis_t3" name="Perbaiki lalu uji ulang">
+      <bpmn:incoming>Proses_Rilis_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Proses_Rilis_Flow_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Proses_Rilis_t4" name="Commit bertahap sesuai PANDUAN_GITHUB.md">
+      <bpmn:incoming>Proses_Rilis_Flow_4</bpmn:incoming>
+      <bpmn:incoming>Proses_Rilis_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Proses_Rilis_Flow_7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Proses_Rilis_t5" name="git push">
+      <bpmn:incoming>Proses_Rilis_Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Proses_Rilis_Flow_8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Proses_Rilis_t6" name="Jalankan pages build and deployment">
+      <bpmn:incoming>Proses_Rilis_Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Proses_Rilis_Flow_9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Proses_Rilis_g2" name="Berhasil?">
+      <bpmn:incoming>Proses_Rilis_Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Proses_Rilis_Flow_10</bpmn:outgoing>
+      <bpmn:outgoing>Proses_Rilis_Flow_12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Proses_Rilis_t7" name="Periksa website di tab baru dan ?ranking">
+      <bpmn:incoming>Proses_Rilis_Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Proses_Rilis_Flow_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Proses_Rilis_e1" name="Website diperbarui">
+      <bpmn:incoming>Proses_Rilis_Flow_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Proses_Rilis_t8" name="Baca log di tab Actions">
+      <bpmn:incoming>Proses_Rilis_Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Proses_Rilis_Flow_13</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Proses_Rilis_e2" name="Perlu perbaikan">
+      <bpmn:incoming>Proses_Rilis_Flow_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Proses_Rilis_Flow_1" sourceRef="Proses_Rilis_s1" targetRef="Proses_Rilis_t1" />
+    <bpmn:sequenceFlow id="Proses_Rilis_Flow_2" sourceRef="Proses_Rilis_t1" targetRef="Proses_Rilis_t2" />
+    <bpmn:sequenceFlow id="Proses_Rilis_Flow_3" sourceRef="Proses_Rilis_t2" targetRef="Proses_Rilis_g1" />
+    <bpmn:sequenceFlow id="Proses_Rilis_Flow_4" name="Ya" sourceRef="Proses_Rilis_g1" targetRef="Proses_Rilis_t4" />
+    <bpmn:sequenceFlow id="Proses_Rilis_Flow_5" name="Tidak" sourceRef="Proses_Rilis_g1" targetRef="Proses_Rilis_t3" />
+    <bpmn:sequenceFlow id="Proses_Rilis_Flow_6" sourceRef="Proses_Rilis_t3" targetRef="Proses_Rilis_t4" />
+    <bpmn:sequenceFlow id="Proses_Rilis_Flow_7" sourceRef="Proses_Rilis_t4" targetRef="Proses_Rilis_t5" />
+    <bpmn:sequenceFlow id="Proses_Rilis_Flow_8" sourceRef="Proses_Rilis_t5" targetRef="Proses_Rilis_t6" />
+    <bpmn:sequenceFlow id="Proses_Rilis_Flow_9" sourceRef="Proses_Rilis_t6" targetRef="Proses_Rilis_g2" />
+    <bpmn:sequenceFlow id="Proses_Rilis_Flow_10" name="Ya" sourceRef="Proses_Rilis_g2" targetRef="Proses_Rilis_t7" />
+    <bpmn:sequenceFlow id="Proses_Rilis_Flow_11" sourceRef="Proses_Rilis_t7" targetRef="Proses_Rilis_e1" />
+    <bpmn:sequenceFlow id="Proses_Rilis_Flow_12" name="Tidak" sourceRef="Proses_Rilis_g2" targetRef="Proses_Rilis_t8" />
+    <bpmn:sequenceFlow id="Proses_Rilis_Flow_13" sourceRef="Proses_Rilis_t8" targetRef="Proses_Rilis_e2" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Proses_Rilis">
+    <bpmndi:BPMNPlane id="Plane_Proses_Rilis" bpmnElement="Collab_Proses_Rilis">
+      <bpmndi:BPMNShape id="Pool_Proses_Rilis_di" bpmnElement="Pool_Proses_Rilis" isHorizontal="true">
+        <dc:Bounds x="40" y="40" width="2150" height="440" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Proses_Rilis_0_di" bpmnElement="Lane_Proses_Rilis_0" isHorizontal="true">
+        <dc:Bounds x="70" y="40" width="2120" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Proses_Rilis_1_di" bpmnElement="Lane_Proses_Rilis_1" isHorizontal="true">
+        <dc:Bounds x="70" y="260" width="2120" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_Rilis_s1_di" bpmnElement="Proses_Rilis_s1">
+        <dc:Bounds x="182" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="150" y="174" width="100" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_Rilis_t1_di" bpmnElement="Proses_Rilis_t1">
+        <dc:Bounds x="315" y="105" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_Rilis_t2_di" bpmnElement="Proses_Rilis_t2">
+        <dc:Bounds x="500" y="105" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_Rilis_g1_di" bpmnElement="Proses_Rilis_g1" isMarkerVisible="true">
+        <dc:Bounds x="730" y="125" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="705" y="79" width="100" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_Rilis_t3_di" bpmnElement="Proses_Rilis_t3">
+        <dc:Bounds x="870" y="160" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_Rilis_t4_di" bpmnElement="Proses_Rilis_t4">
+        <dc:Bounds x="1055" y="105" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_Rilis_t5_di" bpmnElement="Proses_Rilis_t5">
+        <dc:Bounds x="1240" y="105" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_Rilis_t6_di" bpmnElement="Proses_Rilis_t6">
+        <dc:Bounds x="1425" y="325" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_Rilis_g2_di" bpmnElement="Proses_Rilis_g2" isMarkerVisible="true">
+        <dc:Bounds x="1655" y="345" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1630" y="299" width="100" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_Rilis_t7_di" bpmnElement="Proses_Rilis_t7">
+        <dc:Bounds x="1795" y="105" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_Rilis_e1_di" bpmnElement="Proses_Rilis_e1">
+        <dc:Bounds x="2032" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2000" y="174" width="100" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_Rilis_t8_di" bpmnElement="Proses_Rilis_t8">
+        <dc:Bounds x="1795" y="380" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proses_Rilis_e2_di" bpmnElement="Proses_Rilis_e2">
+        <dc:Bounds x="2032" y="407" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2000" y="449" width="100" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Proses_Rilis_Flow_1_di" bpmnElement="Proses_Rilis_Flow_1">
+        <di:waypoint x="218" y="150" />
+        <di:waypoint x="315" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_Rilis_Flow_2_di" bpmnElement="Proses_Rilis_Flow_2">
+        <di:waypoint x="455" y="150" />
+        <di:waypoint x="500" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_Rilis_Flow_3_di" bpmnElement="Proses_Rilis_Flow_3">
+        <di:waypoint x="640" y="150" />
+        <di:waypoint x="730" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_Rilis_Flow_4_di" bpmnElement="Proses_Rilis_Flow_4">
+        <di:waypoint x="780" y="150" />
+        <di:waypoint x="1055" y="150" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="790" y="130" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_Rilis_Flow_5_di" bpmnElement="Proses_Rilis_Flow_5">
+        <di:waypoint x="755" y="175" />
+        <di:waypoint x="755" y="205" />
+        <di:waypoint x="870" y="205" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="767" y="187" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_Rilis_Flow_6_di" bpmnElement="Proses_Rilis_Flow_6">
+        <di:waypoint x="1010" y="205" />
+        <di:waypoint x="1032" y="205" />
+        <di:waypoint x="1032" y="150" />
+        <di:waypoint x="1055" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_Rilis_Flow_7_di" bpmnElement="Proses_Rilis_Flow_7">
+        <di:waypoint x="1195" y="150" />
+        <di:waypoint x="1240" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_Rilis_Flow_8_di" bpmnElement="Proses_Rilis_Flow_8">
+        <di:waypoint x="1380" y="150" />
+        <di:waypoint x="1402" y="150" />
+        <di:waypoint x="1402" y="370" />
+        <di:waypoint x="1425" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_Rilis_Flow_9_di" bpmnElement="Proses_Rilis_Flow_9">
+        <di:waypoint x="1565" y="370" />
+        <di:waypoint x="1655" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_Rilis_Flow_10_di" bpmnElement="Proses_Rilis_Flow_10">
+        <di:waypoint x="1705" y="370" />
+        <di:waypoint x="1750" y="370" />
+        <di:waypoint x="1750" y="150" />
+        <di:waypoint x="1795" y="150" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1758" y="130" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_Rilis_Flow_11_di" bpmnElement="Proses_Rilis_Flow_11">
+        <di:waypoint x="1935" y="150" />
+        <di:waypoint x="2032" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_Rilis_Flow_12_di" bpmnElement="Proses_Rilis_Flow_12">
+        <di:waypoint x="1680" y="395" />
+        <di:waypoint x="1680" y="425" />
+        <di:waypoint x="1795" y="425" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1692" y="407" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Proses_Rilis_Flow_13_di" bpmnElement="Proses_Rilis_Flow_13">
+        <di:waypoint x="1935" y="425" />
+        <di:waypoint x="2032" y="425" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
