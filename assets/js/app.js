@@ -9,9 +9,9 @@
  *   2. Teks antarmuka dan tombol bahasa atau tema
  *   3. Hero
  *   4. Demo adapter
- *   5. Daftar proyek, filter, dan jendela detail
+ *   5. Daftar proyek (kurasi + GitHub, urut relevansi), filter, detail
  *   6. Pengalaman, keahlian, pendidikan, sertifikasi
- *   7. Daftar repository dari GitHub API
+ *   7. Pengambilan data GitHub API (dipakai bagian Proyek dan Aktivitas)
  *   8. Kontak
  *   9. Command palette (Ctrl+K)
  *  10. Mulai
@@ -156,29 +156,63 @@ function initDemo() {
 
 /* ========================================================================
  * 5. PROYEK
+ * Daftar proyek = proyek kurasi di data.js + repository GitHub, diurutkan
+ * oleh github-projects.js berdasarkan relevansi dengan profil (bukan tanggal).
+ * Sebelum data GitHub datang, yang tampil adalah proyek kurasi saja.
  * ====================================================================== */
 
 let activeFilter = "all";
-const FILTERS = ["all", "backend", "web", "data"];
+let showAllProjects = false; // false = hanya tampilkan sebanyak ranking.maxVisible
+const FILTERS = ["all", "backend", "web", "data", "ai"];
+const KNOWN_STATUS = ["done", "active", "prototype"];
+
+/** Daftar proyek terurut. Diisi ulang setiap kali data GitHub berhasil diambil. */
+let projectList = GithubProjects.buildProjectList(PORTFOLIO.projects, null, PORTFOLIO.ranking);
 
 function renderFilters() {
+  const countOf = (key) => (key === "all" ? projectList.length : projectList.filter((p) => p.category === key).length);
   fill(
     $("#project-filters"),
-    FILTERS.map((key) => {
-      // Hitung jumlah proyek per kategori untuk ditampilkan di tombol.
-      const count = key === "all" ? PORTFOLIO.projects.length : PORTFOLIO.projects.filter((p) => p.category === key).length;
-      return el(
-        "button",
-        { type: "button", class: "chip", "aria-pressed": String(key === activeFilter), onclick: () => { activeFilter = key; renderFilters(); renderProjects(); } },
-        I18n.t(`filter_${key}`),
-        el("span", { class: "chip-count" }, count),
-      );
-    }),
+    FILTERS.filter((key) => key === "all" || countOf(key) > 0) // kategori kosong tidak ditampilkan
+      .map((key) =>
+        el(
+          "button",
+          {
+            type: "button",
+            class: "chip",
+            "aria-pressed": String(key === activeFilter),
+            onclick: () => {
+              activeFilter = key;
+              renderFilters();
+              renderProjects();
+            },
+          },
+          I18n.t(`filter_${key}`),
+          el("span", { class: "chip-count" }, countOf(key)),
+        ),
+      ),
   );
 }
 
+/** Teks ringkas satu baris: proyek kurasi punya dua bahasa, repo GitHub hanya satu. */
+function taglineOf(project) {
+  return I18n.pick(project.tagline);
+}
+
+/** Label status. Repo GitHub tanpa topik status-xxx tidak diberi label. */
+function statusOf(project) {
+  if (!KNOWN_STATUS.includes(project.status)) return null;
+  return el("span", { class: `status status-${project.status}` }, I18n.t(`status_${project.status}`));
+}
+
 function renderProjects() {
-  const visible = PORTFOLIO.projects.filter((p) => activeFilter === "all" || p.category === activeFilter);
+  // Jika filter yang aktif hilang (misal kategori jadi kosong), kembali ke "Semua".
+  if (activeFilter !== "all" && !projectList.some((p) => p.category === activeFilter)) activeFilter = "all";
+
+  const filtered = projectList.filter((p) => activeFilter === "all" || p.category === activeFilter);
+  const limit = PORTFOLIO.ranking.maxVisible;
+  const visible = showAllProjects ? filtered : filtered.slice(0, limit);
+
   fill(
     $("#project-list"),
     visible.map((project) =>
@@ -189,40 +223,65 @@ function renderProjects() {
         el(
           "button",
           { type: "button", class: "project", onclick: () => openProject(project.id) },
-          el("span", { class: "project-main" }, el("span", { class: "project-name" }, project.name), el("span", { class: "project-tagline" }, I18n.pick(project.tagline))),
+          el("span", { class: "project-main" }, el("span", { class: "project-name" }, project.name), el("span", { class: "project-tagline" }, taglineOf(project))),
           el("span", { class: "project-stack" }, project.stack.slice(0, 4).map((s) => el("code", {}, s))),
-          el("span", { class: "project-meta" }, el("span", { class: `status status-${project.status}` }, I18n.t(`status_${project.status}`)), el("span", { class: "project-year" }, project.year)),
+          el("span", { class: "project-meta" }, statusOf(project), el("span", { class: "project-year" }, project.year)),
         ),
       ),
     ),
   );
+
+  // Tombol tampilkan semua atau ringkas, hanya jika proyeknya lebih dari batas.
+  const more = $("#project-more");
+  if (filtered.length > limit) {
+    more.hidden = false;
+    more.textContent = showAllProjects ? I18n.t("projects_less") : I18n.t("projects_more").replace("{n}", filtered.length);
+  } else {
+    more.hidden = true;
+  }
+}
+
+function toggleShowAll() {
+  showAllProjects = !showAllProjects;
+  renderProjects();
+  if (!showAllProjects) $("#proyek").scrollIntoView();
 }
 
 /** Buka jendela detail untuk satu proyek. */
 function openProject(id) {
-  const project = PORTFOLIO.projects.find((p) => p.id === id);
+  const project = projectList.find((p) => p.id === id);
   if (!project) return;
   const dialog = $("#project-dialog");
 
   const block = (titleKey, body) => el("section", { class: "detail-block" }, el("h3", {}, I18n.t(titleKey)), body);
+  const stackLine = (items) => el("p", { class: "stack-line" }, items.map((s) => el("code", {}, s)));
+
+  // Proyek kurasi: cerita lengkap. Repo GitHub: deskripsinya sudah tampil di judul,
+  // jadi isi detail cukup teknologi dan tanggal.
+  const body =
+    project.source === "github"
+      ? [
+          project.stack.length ? block("detail_stack", stackLine(project.stack)) : null,
+          block("detail_updated", el("p", {}, formatDate(project.pushedAt))),
+          el("p", { class: "detail-note" }, I18n.t("detail_from_github")),
+        ]
+      : [
+          block("detail_problem", el("p", {}, I18n.pick(project.problem))),
+          block("detail_solution", el("p", {}, I18n.pick(project.solution))),
+          block("detail_role", el("p", {}, I18n.pick(project.role))),
+          block("detail_highlights", el("ul", {}, I18n.pick(project.highlights).map((item) => el("li", {}, item)))),
+          block("detail_stack", stackLine(project.stack)),
+        ];
 
   fill(
     dialog,
     el(
       "div",
       { class: "dialog-head" },
-      el("div", {}, el("h2", { id: "dialog-title" }, project.name), el("p", {}, I18n.pick(project.tagline))),
+      el("div", {}, el("h2", { id: "dialog-title" }, project.name), el("p", {}, taglineOf(project))),
       el("button", { type: "button", class: "tool", onclick: () => dialog.close(), "aria-label": I18n.t("detail_close") }, "Esc"),
     ),
-    el(
-      "div",
-      { class: "dialog-body" },
-      block("detail_problem", el("p", {}, I18n.pick(project.problem))),
-      block("detail_solution", el("p", {}, I18n.pick(project.solution))),
-      block("detail_role", el("p", {}, I18n.pick(project.role))),
-      block("detail_highlights", el("ul", {}, I18n.pick(project.highlights).map((item) => el("li", {}, item)))),
-      block("detail_stack", el("p", { class: "stack-line" }, project.stack.map((s) => el("code", {}, s)))),
-    ),
+    el("div", { class: "dialog-body" }, body),
     project.repo || project.demo
       ? el(
           "div",
@@ -273,23 +332,67 @@ function renderEducation() {
 
 /* ========================================================================
  * 7. GITHUB
- * Mengambil repository publik terbaru langsung dari GitHub API, jadi bagian
- * ini selalu mengikuti isi akun GitHub tanpa perlu diubah manual.
+ * Mengambil repository publik langsung dari GitHub API, jadi bagian Proyek
+ * dan Aktivitas GitHub selalu mengikuti isi akun tanpa perlu diubah manual.
  * ====================================================================== */
 
 let repoCache = null; // null = belum diambil, [] = kosong, "error" = gagal
 
+const CACHE_KEY = "github-repos-v1";
+const CACHE_MINUTES = 30; // batas GitHub API tanpa login: 60 permintaan per jam per alamat IP
+
+/** Ambil dari cache sessionStorage jika masih baru, supaya tidak boros kuota API. */
+function readRepoCache() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(CACHE_KEY));
+    if (saved && Date.now() - saved.time < CACHE_MINUTES * 60 * 1000) return saved.repos;
+  } catch (e) {
+    /* cache rusak atau diblokir, ambil ulang saja */
+  }
+  return null;
+}
+
+function writeRepoCache(repos) {
+  try {
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), repos }));
+  } catch (e) {
+    /* tidak masalah jika gagal menyimpan */
+  }
+}
+
+/**
+ * SATU permintaan ke GitHub dipakai untuk dua bagian sekaligus:
+ *   - Proyek: diurutkan berdasarkan relevansi (github-projects.js)
+ *   - Aktivitas GitHub terbaru: diurutkan berdasarkan waktu push
+ */
 async function loadRepos() {
   const user = PORTFOLIO.profile.githubUser;
-  try {
-    const response = await fetch(`https://api.github.com/users/${user}/repos?sort=updated&per_page=6`);
-    if (!response.ok) throw new Error(`GitHub API ${response.status}`);
-    const repos = await response.json();
-    repoCache = repos.filter((repo) => !repo.fork);
-  } catch (e) {
-    repoCache = "error"; // misalnya offline atau kena batas 60 permintaan per jam
+  let repos = readRepoCache();
+  if (!repos) {
+    try {
+      const response = await fetch(`https://api.github.com/users/${user}/repos?sort=pushed&per_page=100`);
+      if (!response.ok) throw new Error(`GitHub API ${response.status}`);
+      repos = await response.json();
+      writeRepoCache(repos);
+    } catch (e) {
+      repoCache = "error"; // misalnya offline atau kena batas permintaan
+      renderRepos(); // bagian Proyek tetap menampilkan proyek kurasi
+      return;
+    }
   }
+
+  repoCache = repos.filter((repo) => !repo.fork);
+  projectList = GithubProjects.buildProjectList(PORTFOLIO.projects, repos, PORTFOLIO.ranking);
+  renderFilters();
+  renderProjects();
   renderRepos();
+  logRanking();
+}
+
+/** Tanggal pendek sesuai bahasa: "18 Nov 2026". */
+function formatDate(value) {
+  if (!value) return "";
+  return new Intl.DateTimeFormat(I18n.lang === "id" ? "id-ID" : "en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 }
 
 function renderRepos() {
@@ -300,19 +403,24 @@ function renderRepos() {
   if (repoCache === "error") return message("github_error");
   if (repoCache.length === 0) return message("github_empty");
 
-  const dateFormat = new Intl.DateTimeFormat(I18n.lang === "id" ? "id-ID" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
   fill(
     list,
-    repoCache.map((repo) =>
+    GithubProjects.latestRepos(repoCache, 6).map((repo) =>
       el(
         "li",
         { class: "repo" },
         externalLink(repo.html_url, repo.name, "repo-name"),
         el("span", { class: "repo-desc" }, repo.description || ""),
-        el("span", { class: "repo-meta" }, repo.language ? el("code", {}, repo.language) : null, `${I18n.t("github_updated")} ${dateFormat.format(new Date(repo.pushed_at))}`),
+        el("span", { class: "repo-meta" }, repo.language ? el("code", {}, repo.language) : null, `${I18n.t("github_updated")} ${formatDate(repo.pushed_at)}`),
       ),
     ),
   );
+}
+
+/** Buka website dengan ?ranking lalu lihat Console (F12) untuk tabel skor. */
+function logRanking() {
+  if (!new URLSearchParams(location.search).has("ranking")) return;
+  console.table(projectList.map((p) => ({ proyek: p.name, sumber: p.source, kategori: p.category, skor: p.score, alasan: p.reasons.join(" | ") })));
 }
 
 /* ========================================================================
@@ -348,7 +456,7 @@ function paletteCommands() {
     { group: "palette_goto", label: I18n.t("education_title"), run: goto("#pendidikan") },
     { group: "palette_goto", label: "GitHub", run: goto("#github") },
     { group: "palette_goto", label: I18n.t("contact_title"), run: goto("#kontak") },
-    ...PORTFOLIO.projects.map((p) => ({ group: "palette_project", label: p.name, run: () => openProject(p.id) })),
+    ...projectList.map((p) => ({ group: "palette_project", label: p.name, run: () => openProject(p.id) })),
     { group: "palette_action", label: I18n.t("theme_toggle"), run: toggleTheme },
     { group: "palette_action", label: I18n.t("lang_toggle"), run: toggleLang },
     { group: "palette_action", label: I18n.t("contact_email"), run: () => { location.href = `mailto:${PORTFOLIO.profile.email}`; } },
@@ -451,6 +559,7 @@ function start() {
   initPalette();
   $("#btn-lang").addEventListener("click", toggleLang);
   $("#btn-theme").addEventListener("click", toggleTheme);
+  $("#project-more").addEventListener("click", toggleShowAll);
   closeOnBackdrop($("#project-dialog"));
   closeOnBackdrop($("#palette"));
   loadRepos();
