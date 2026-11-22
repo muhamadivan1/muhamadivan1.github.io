@@ -1,0 +1,74 @@
+# Rencana dan Kasus Uji
+
+Pengujian dilakukan di dua lapis. **Test otomatis** memeriksa data dan logika tanpa browser. **Uji manual** memeriksa tampilan dan interaksi di browser.
+
+| Lapis | Alat | Jumlah | Cara menjalankan |
+|---|---|---|---|
+| Test otomatis | Node.js (`node:assert`), tanpa pustaka tambahan | 24 | `npm test` |
+| Uji manual | Chrome di laptop dan HP | 14 | Ikuti tabel bagian 3 |
+
+## 1. Kapan menguji
+
+| Kejadian | Yang dijalankan |
+|---|---|
+| Sebelum setiap commit | `npm test` |
+| Setelah mengubah tampilan (`app.js`, `style.css`, `index.html`) | `npm test` dan uji manual UM-01 sampai UM-14 |
+| Setelah push | UM-01, UM-03, dan UM-12 di website yang sudah tayang |
+
+## 2. Test otomatis
+
+Test pengurutan memakai data GitHub tiruan di `tests/fixtures/github-repos.json` dengan tanggal acuan tetap, sehingga hasilnya selalu sama dan tidak butuh internet.
+
+| ID | Bagian | Yang diuji |
+|---|---|---|
+| TA-01 | A. Data | Profil punya nama, email, dan link yang benar |
+| TA-02 | A. Data | Setiap proyek lengkap, id unik, kategori dan status dikenal, boost 0 sampai 40 |
+| TA-03 | A. Data | Sorotan proyek sama banyak di kedua bahasa |
+| TA-04 | A. Data | Pengalaman, keahlian, dan pendidikan terisi |
+| TA-05 | B. Dua bahasa | Kunci teks antarmuka sama di bahasa Indonesia dan Inggris |
+| TA-06 | B. Dua bahasa | Setiap filter dan status punya teks |
+| TA-07 | C. Demo adapter | Dua struktur payload menghasilkan skema kanonik yang sama |
+| TA-08 | C. Demo adapter | Format waktu berbeda disamakan |
+| TA-09 | C. Demo adapter | Nilai anomali ditolak dengan status 422 |
+| TA-10 | C. Demo adapter | Sistolik harus lebih besar dari diastolik |
+| TA-11 | C. Demo adapter | Waktu di masa depan ditolak |
+| TA-12 | C. Demo adapter | Rekaman ganda hanya disimpan sekali |
+| TA-13 | C. Demo adapter | Payload yang tidak dikenali menghasilkan 422 |
+| TA-14 | D. Pengurutan | Tanpa data GitHub, semua proyek kurasi tetap tampil |
+| TA-15 | D. Pengurutan | Skor diurutkan dari terbesar ke terkecil |
+| TA-16 | D. Pengurutan | Proyek tesis berada di urutan pertama |
+| TA-17 | D. Pengurutan | Repository baru otomatis masuk daftar proyek |
+| TA-18 | D. Pengurutan | Repository kurasi tidak muncul dua kali dan link diambil dari GitHub |
+| TA-19 | D. Pengurutan | Fork, arsip, tanpa deskripsi, dikecualikan, dan topik `hide-portfolio` tidak tampil |
+| TA-20 | D. Pengurutan | Repository otomatis di bawah skor minimum tersaring |
+| TA-21 | D. Pengurutan | Topik `featured` menaikkan repository ke atas |
+| TA-22 | D. Pengurutan | Kategori repository otomatis terbaca, dan topik `category-*` bisa memaksa |
+| TA-23 | D. Pengurutan | Setiap skor punya alasan yang bisa dibaca |
+| TA-24 | D. Pengurutan | Aktivitas terbaru diurutkan berdasarkan waktu push, tanpa fork |
+
+Hasil yang diharapkan: `Hasil: 24 lulus, 0 gagal`.
+
+## 3. Uji manual
+
+| ID | Skenario | Langkah | Hasil yang diharapkan |
+|---|---|---|---|
+| UM-01 | Halaman terbuka | Buka website | Nama, ringkasan, dan demo tampil tanpa pesan galat di Console (F12) |
+| UM-02 | Demo adapter valid | Klik **Kirim ke POST /api/v1/ingest** | Status `201 Created` dan JSON kanonik |
+| UM-03 | Demo adapter anomali | Ubah `sys` menjadi `400`, kirim | Status `422` dengan alasan `systolic di luar rentang` |
+| UM-04 | Demo JSON rusak | Hapus satu tanda kurung kurawal, kirim | Status `400` dan pesan perbaikan |
+| UM-05 | Urutan proyek | Buka bagian Proyek | Flowbeat di urutan pertama, maksimal 6 proyek sebelum tombol |
+| UM-06 | Tampilkan semua | Klik **Tampilkan semua** | Seluruh proyek tampil, tombol berubah menjadi **Ringkas daftar** |
+| UM-07 | Filter | Klik setiap filter | Hanya kategori itu yang tampil, angka di tombol sesuai |
+| UM-08 | Detail proyek kurasi | Klik Flowbeat | Masalah, solusi, peran, sorotan, teknologi, dan tombol kode tampil |
+| UM-09 | Detail repo otomatis | Klik salah satu repo dari GitHub | Teknologi, tanggal pembaruan, keterangan sumber GitHub, tombol kode |
+| UM-10 | Ganti bahasa | Klik **EN** | Seluruh teks antarmuka dan isi proyek kurasi berbahasa Inggris |
+| UM-11 | Ganti tema | Klik tombol tema | Warna berganti, pilihan tetap setelah halaman dimuat ulang |
+| UM-12 | Tabel skor | Buka `/?ranking` di tab baru, F12, Console | Tabel berisi proyek, sumber, kategori, skor, dan alasan |
+| UM-13 | GitHub tidak tersedia | F12, tab **Network**, pilih **Offline**, muat ulang di tab baru | Proyek kurasi tetap tampil, Aktivitas menampilkan pesan dan link profil |
+| UM-14 | Tampilan HP | Buka di HP, atau F12 lalu ikon perangkat dengan lebar 390 px | Tidak ada gulir ke samping, semua tombol bisa ditekan |
+
+## 4. Kriteria lulus rilis
+
+- [ ] `npm test` menunjukkan 0 gagal
+- [ ] UM-01 sampai UM-14 sesuai harapan
+- [ ] Tab **Actions** di GitHub bertanda centang hijau setelah push
