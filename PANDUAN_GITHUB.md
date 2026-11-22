@@ -1,0 +1,336 @@
+# Panduan GitHub: Commit, Push, dan Pembaruan Website
+
+Panduan ini berisi semua urutan commit dan push untuk website portofolio di https://muhamadivan1.github.io.
+
+| Bagian | Isi | Kapan dipakai |
+|---|---|---|
+| [A](#a-pembaruan-ke-v120) | Pembaruan ke v1.2.0 (proyek otomatis dari GitHub dan dokumentasi lengkap) | Sekarang |
+| [B](#b-memperbarui-website-sehari-hari) | Memperbarui website sehari-hari | Setiap ada perubahan kecil berikutnya |
+| [C](#c-membuat-ulang-dari-nol) | Membuat ulang repository dari nol | Hanya jika repository terhapus atau ingin mulai ulang |
+| [D](#d-masalah-yang-sering-muncul) | Masalah yang sering muncul | Saat ada pesan galat |
+
+Semua perintah ditulis untuk **Git Bash** di Windows (atau Terminal di macOS dan Linux). Cara membukanya: buka folder proyek di File Explorer, klik kanan di area kosong, pilih **Open Git Bash here**. Di Windows 11, pilihan itu ada di **Show more options**.
+
+Format pesan commit mengikuti [Conventional Commits](https://www.conventionalcommits.org), yaitu `jenis: ringkasan`.
+
+| Jenis | Dipakai untuk |
+|---|---|
+| `feat` | Fitur atau isi baru |
+| `fix` | Perbaikan kesalahan |
+| `style` | Perubahan tampilan tanpa mengubah fungsi |
+| `test` | Menambah atau mengubah test |
+| `docs` | Dokumentasi |
+| `chore` | Persiapan dan pengaturan proyek |
+
+---
+
+## A. Pembaruan ke v1.2.0
+
+Pembaruan ini menggabungkan dua rilis sekaligus:
+
+- **v1.1.0**: bagian Proyek otomatis mengambil repository dari GitHub dan mengurutkannya berdasarkan relevansi dengan profil.
+- **v1.2.0**: dokumentasi lengkap (BPMN, model data, API, rencana uji, changelog), dan panduan ini dipindah ke folder utama.
+
+Langkah ini aman dipakai baik Anda sudah pernah push v1.1.0 maupun belum. Commit yang isinya sudah ada di GitHub akan menampilkan `nothing to commit`, dan itu boleh dilewati.
+
+### A1. Daftar berkas yang berubah
+
+| Berkas | Status | Rilis |
+|---|---|---|
+| `assets/js/github-projects.js` | Baru | v1.1.0 |
+| `assets/js/data.js` | Diubah | v1.1.0 |
+| `assets/js/app.js`, `assets/js/i18n.js`, `index.html`, `assets/css/style.css` | Diubah | v1.1.0 |
+| `tests/run-tests.mjs`, `tests/fixtures/github-repos.json` | Diubah dan baru | v1.1.0 |
+| `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/UML.md`, `docs/PANDUAN_MENJALANKAN.md` | Diubah | v1.1.0 dan v1.2.0 |
+| `docs/BPMN.md`, `docs/bpmn/`, `tools/build_bpmn.py` | Baru | v1.2.0 |
+| `docs/DATA_MODEL.md`, `docs/API.md`, `docs/TEST_PLAN.md` | Baru | v1.2.0 |
+| `PANDUAN_GITHUB.md`, `CHANGELOG.md` | Baru di folder utama | v1.2.0 |
+| `docs/PANDUAN_GIT.md` atau `docs/PANDUAN_GITHUB.md` | Dihapus | v1.2.0 |
+| `README.md`, `docs/screenshots/` | Diubah | v1.2.0 |
+
+### A2. Siapkan folder
+
+1. Buka Git Bash di folder portofolio yang dulu dipakai untuk push (yang berisi folder tersembunyi `.git`).
+
+2. Tarik perubahan terbaru dari GitHub, terutama jika pernah mengedit berkas langsung di situs GitHub:
+
+    ```bash
+    git pull
+    ```
+
+3. Ekstrak `portofolio-v1.2.zip`. Hasilnya folder `portofolio-v1.2`.
+
+4. Salin **isi** folder `portofolio-v1.2` ke folder portofolio Anda. Saat Windows bertanya, pilih **Ganti berkas di tujuan** (Replace the files in the destination).
+
+5. Lihat apa saja yang berubah:
+
+    ```bash
+    git status
+    ```
+
+6. Jalankan test jika Node.js sudah terpasang. Hasil yang benar adalah `Hasil: 24 lulus, 0 gagal`.
+
+    ```bash
+    npm test
+    ```
+
+### A3. Sepuluh commit bertahap
+
+Jalankan satu blok, tunggu selesai, lalu lanjut ke blok berikutnya. Cara menempel di Git Bash: klik kanan, pilih **Paste**, lalu tekan Enter.
+
+**Commit 1. Modul pengurutan proyek**
+
+```bash
+git add assets/js/github-projects.js
+git commit -m "feat: tambah modul pengurutan proyek berdasarkan relevansi profil"
+```
+
+**Commit 2. Pengaturan di data portofolio**
+
+```bash
+git add assets/js/data.js
+git commit -m "feat: tambah pengaturan peringkat dan nama repo di data proyek"
+```
+
+**Commit 3. Tampilan proyek otomatis**
+
+```bash
+git add assets/js/app.js assets/js/i18n.js index.html assets/css/style.css
+git commit -m "feat: tampilkan proyek dari GitHub yang diurutkan berdasarkan relevansi"
+```
+
+**Commit 4. Test pengurutan**
+
+```bash
+git add tests/
+git commit -m "test: tambah test pengurutan proyek dengan data GitHub tiruan"
+```
+
+**Commit 5. Dokumen yang diperbarui**
+
+```bash
+git add docs/PRD.md docs/ARCHITECTURE.md docs/UML.md docs/PANDUAN_MENJALANKAN.md
+git commit -m "docs: perbarui PRD, arsitektur, UML, dan panduan menjalankan"
+```
+
+**Commit 6. BPMN**
+
+```bash
+git add docs/BPMN.md docs/bpmn/ tools/
+git commit -m "docs: tambah diagram BPMN dan skrip pembuatnya"
+```
+
+**Commit 7. Model data dan API**
+
+```bash
+git add docs/DATA_MODEL.md docs/API.md
+git commit -m "docs: tambah model data dan dokumentasi API"
+```
+
+**Commit 8. Rencana uji**
+
+```bash
+git add docs/TEST_PLAN.md
+git commit -m "docs: tambah rencana dan kasus uji"
+```
+
+**Commit 9. Panduan GitHub dan changelog**
+
+```bash
+git rm -q --ignore-unmatch docs/PANDUAN_GIT.md docs/PANDUAN_GITHUB.md
+rm -f docs/PANDUAN_GIT.md docs/PANDUAN_GITHUB.md
+git add PANDUAN_GITHUB.md CHANGELOG.md
+git commit -m "docs: pindahkan panduan GitHub ke folder utama dan tambah changelog"
+```
+
+Dua baris pertama menghapus panduan lama di folder `docs`, karena isinya sudah pindah ke berkas ini.
+
+**Commit 10. README dan tangkapan layar**
+
+```bash
+git add README.md docs/screenshots/
+git commit -m "docs: perbarui README dan tangkapan layar"
+```
+
+**Periksa sebelum push**
+
+```bash
+git status
+git log --oneline -12
+```
+
+`git status` harus menampilkan `nothing to commit, working tree clean`. Jika masih ada berkas tersisa, jalankan `git status`, lalu commit berkas itu dengan pesan yang sesuai.
+
+### A4. Push
+
+```bash
+git push
+```
+
+Tunggu centang hijau di tab **Actions** repository, biasanya 1 sampai 2 menit.
+
+### A5. Periksa hasilnya
+
+1. Buka https://muhamadivan1.github.io di **tab baru**. Daftar repository disimpan 30 menit per tab, jadi tab lama mungkin masih menampilkan urutan sebelumnya.
+2. Jalankan uji manual UM-01 sampai UM-14 di [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
+3. Buka `https://muhamadivan1.github.io/?ranking`, tekan `F12`, buka tab **Console**, lalu periksa tabel skor.
+
+### A6. Rapikan repository lain di GitHub (sekali saja)
+
+Pengurutan membaca deskripsi dan topik setiap repository. Repository tanpa deskripsi tidak tampil di bagian Proyek.
+
+Untuk setiap repository: buka halamannya, klik ikon roda gigi di samping **About**, isi kolomnya, lalu klik **Save changes**.
+
+| Repository | Description (saran) | Topics (saran) |
+|---|---|---|
+| `flowbeat-tesis` | Backend API Laravel untuk integrasi data tensimeter heterogen pada Remote Patient Monitoring (tesis S2) | `laravel`, `rest-api`, `iomt`, `canonical-data-model`, `featured` |
+| `kasir-toko-mahyu` | Aplikasi kasir offline-first untuk toko kelontong keluarga | `pwa`, `indexeddb`, `pos`, `portfolio` |
+| `rekap-lamaran` | Biarkan | `javascript`, `sheetjs`, `portfolio` |
+| `aiops-lab` | Biarkan | `python`, `aiops`, `anomaly-detection`, `portfolio` |
+| `huawei-aiops-telemetry-sentinel` | Ganti, lihat catatan di bawah | `python`, `aiops`, `anomaly-detection`, `portfolio` |
+| `map-kuliah` | Biarkan | `ai`, `pwa`, `category-web` |
+
+Deskripsi `huawei-aiops-telemetry-sentinel` sekarang memuat kalimat "(menyambung langsung ke tesis S2 Anda!)". Kalimat itu terbaca seperti potongan obrolan dengan AI dan tampil di website publik. Contoh pengganti: "Pipeline Python untuk normalisasi log dan metrik ke skema kanonik, deteksi anomali dengan Isolation Forest dan Z-Score, serta payload webhook untuk peringatan otomatis."
+
+Perubahan deskripsi dan topik di GitHub tidak butuh commit di repository portofolio.
+
+---
+
+## B. Memperbarui website sehari-hari
+
+Ikuti alur ini setiap kali ada perubahan. Alurnya digambarkan juga di [docs/BPMN.md](docs/BPMN.md) bagian 3.
+
+```bash
+git pull
+npm test
+git add <berkas yang diubah>
+git commit -m "jenis: ringkasan perubahan"
+git push
+```
+
+Pisahkan commit per bagian perubahan. Contoh:
+
+| Perubahan | Berkas | Pesan commit |
+|---|---|---|
+| Menambah proyek kurasi | `assets/js/data.js` | `feat: tambah proyek lifetrack ke daftar kurasi` |
+| Menyesuaikan urutan | `assets/js/data.js` | `chore: sesuaikan bobot peringkat proyek` |
+| Menambah file CV | `assets/cv/`, `assets/js/data.js` | `feat: tambah tombol unduh CV` |
+| Memperbaiki salah ketik | berkas terkait | `fix: perbaiki salah ketik di ringkasan profil` |
+| Mengubah warna | `assets/css/style.css` | `style: ubah warna aksen tema terang` |
+| Mengubah BPMN | `tools/build_bpmn.py`, `docs/bpmn/` | `docs: perbarui proses rilis di BPMN` |
+| Rilis versi baru | `CHANGELOG.md` | `docs: catat perubahan versi 1.3.0` |
+
+Setiap rilis dengan beberapa perubahan sebaiknya dicatat di `CHANGELOG.md`.
+
+Menambah repository baru di GitHub tidak butuh commit di sini. Cukup isi deskripsi dan topiknya (lihat A6), maka repository itu muncul sendiri di bagian Proyek.
+
+---
+
+## C. Membuat ulang dari nol
+
+Pakai bagian ini hanya jika repository `muhamadivan1.github.io` terhapus atau ingin memulai riwayat dari awal.
+
+### C1. Persiapan (sekali per laptop)
+
+1. Pasang Git dari https://git-scm.com/downloads. Di Windows, biarkan semua pilihan bawaan.
+2. Atur identitas. Email harus sama dengan email terverifikasi di GitHub (https://github.com/settings/emails), atau commit tidak dihitung di grafik kontribusi.
+
+    ```bash
+    git config --global user.name "Muhamad Ivan Fadilah"
+    git config --global user.email "email-terdaftar-di-github@contoh.com"
+    git config --global init.defaultBranch main
+    ```
+
+### C2. Buat repository
+
+1. Buka https://github.com/new.
+2. **Repository name**: `muhamadivan1.github.io`.
+3. Pilih **Public**.
+4. Jangan centang README, jangan pilih .gitignore, jangan pilih license.
+5. Klik **Create repository**.
+
+### C3. Siapkan folder
+
+Ekstrak zip proyek, buka Git Bash di folder hasil ekstrak (yang langsung berisi `index.html`), lalu:
+
+```bash
+git init
+```
+
+### C4. Sembilan commit
+
+```bash
+git add .gitignore .nojekyll LICENSE package.json
+git commit -m "chore: inisialisasi proyek portofolio"
+```
+
+```bash
+git add assets/js/data.js
+git commit -m "feat: tambah data profil, proyek, pengalaman, dan pengaturan peringkat"
+```
+
+```bash
+git add assets/js/i18n.js
+git commit -m "feat: tambah teks antarmuka bahasa Indonesia dan Inggris"
+```
+
+```bash
+git add assets/js/adapter-demo.js assets/js/github-projects.js
+git commit -m "feat: tambah simulasi adapter dan pengurutan proyek"
+```
+
+```bash
+git add index.html assets/css/style.css assets/img/favicon.svg
+git commit -m "feat: tambah kerangka halaman dan gaya tema gelap terang"
+```
+
+```bash
+git add assets/js/app.js
+git commit -m "feat: render halaman, proyek otomatis dari GitHub, dan command palette"
+```
+
+```bash
+git add tests/
+git commit -m "test: tambah test data, dua bahasa, demo adapter, dan pengurutan"
+```
+
+```bash
+git add docs/ tools/
+git commit -m "docs: tambah PRD, arsitektur, UML, BPMN, model data, API, dan rencana uji"
+```
+
+```bash
+git add README.md PANDUAN_GITHUB.md CHANGELOG.md
+git commit -m "docs: tambah README, panduan GitHub, dan changelog"
+```
+
+Periksa dengan `git status` (harus bersih) dan `git log --oneline` (harus 9 commit).
+
+### C5. Push dan aktifkan Pages
+
+```bash
+git branch -M main
+git remote add origin https://github.com/muhamadivan1/muhamadivan1.github.io.git
+git push -u origin main
+```
+
+Saat push pertama muncul jendela login, pilih **Sign in with your browser**.
+
+Lalu buka **Settings > Pages**, pilih **Deploy from a branch**, branch `main`, folder `/ (root)`, klik **Save**. Tunggu centang hijau di tab **Actions**.
+
+---
+
+## D. Masalah yang sering muncul
+
+| Pesan atau gejala | Penyebab | Solusi |
+|---|---|---|
+| `nothing to commit, working tree clean` saat commit 1 sampai 4 di bagian A | Isi v1.1.0 sudah pernah di-push | Normal, lanjut ke commit berikutnya |
+| `Your local changes would be overwritten by merge` saat `git pull` | Berkas zip sudah disalin sebelum `git pull` | Jalankan `git stash`, lalu `git pull`, lalu `git stash pop` |
+| `remote origin already exists` | Remote sudah pernah ditambahkan | `git remote set-url origin https://github.com/muhamadivan1/muhamadivan1.github.io.git` |
+| `failed to push some refs` atau `fetch first` | Ada commit di GitHub yang belum ada di laptop | `git pull --rebase`, lalu `git push` |
+| `Author identity unknown` | Identitas Git belum diatur | Ulangi C1 nomor 2 |
+| `npm` tidak dikenali | Node.js belum terpasang | Pasang versi LTS dari https://nodejs.org, atau lewati test |
+| Commit tidak muncul di grafik kontribusi | Email commit berbeda dengan email di GitHub | Samakan email, commit berikutnya akan terhitung |
+| Website masih menampilkan urutan lama | Cache 30 menit per tab | Buka di tab baru |
+| Website 404 | Pages belum selesai atau `index.html` ada di subfolder | Tunggu sampai 10 menit, pastikan `index.html` ada langsung di halaman repository |
+| Repository baru tidak muncul di bagian Proyek | Belum punya deskripsi, skornya di bawah minimum, atau bertopik `hide-portfolio` | Isi deskripsi dan topik (A6), lalu periksa `?ranking` |
