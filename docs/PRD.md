@@ -71,6 +71,10 @@ Website ini menjawab ketiganya dengan satu halaman yang menampilkan proyek berik
 | FR-12 | Menampilkan pesan dan link profil jika GitHub API tidak bisa diakses | Wajib | US-08 |
 | FR-13 | Tombol email, LinkedIn, dan GitHub di bagian kontak | Wajib | US-09 |
 | FR-14 | Seluruh isi dibaca dari `assets/js/data.js` | Wajib | US-10 |
+| FR-15 | Repository publik baru otomatis masuk bagian Proyek tanpa mengubah kode | Wajib | US-10 |
+| FR-16 | Bagian Proyek diurutkan berdasarkan skor relevansi dengan profil, bukan tanggal | Wajib | US-01, US-03 |
+| FR-17 | Fork, arsip, repository tanpa deskripsi, dan yang dikecualikan tidak tampil di bagian Proyek | Wajib | US-10 |
+| FR-18 | Skor dan alasannya bisa dilihat pemilik lewat parameter `?ranking` | Sebaiknya | US-10 |
 
 ## 6. Kebutuhan non-fungsional
 
@@ -99,5 +103,6 @@ Website ini menjawab ketiganya dengan satu halaman yang menampilkan proyek berik
 | Versi | Isi |
 |---|---|
 | 1.0 | Semua kebutuhan di dokumen ini |
-| 1.1 | Tangkapan layar di detail proyek dan tombol unduh CV |
-| 1.2 | Halaman studi kasus Flowbeat dengan diagram arsitektur |
+| 1.1 | Proyek otomatis dari GitHub dengan urutan relevansi (FR-15 sampai FR-18) |
+| 1.2 | Tangkapan layar di detail proyek dan tombol unduh CV |
+| 1.3 | Halaman studi kasus Flowbeat dengan diagram arsitektur |

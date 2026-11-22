@@ -1,5 +1,7 @@
 # Arsitektur Website Portofolio
 
+Dokumen terkait: [UML](UML.md) untuk diagram perangkat lunak, [BPMN](BPMN.md) untuk proses bisnis, [model data](DATA_MODEL.md) untuk struktur data, dan [API](API.md) untuk kontrak antarmuka.
+
 ## 1. Gambaran umum
 
 Website ini adalah **situs statis**. Tidak ada server aplikasi dan tidak ada database. Browser mengunduh file HTML, CSS, dan JavaScript dari GitHub Pages, lalu seluruh logika berjalan di browser pengunjung.
@@ -20,6 +22,7 @@ flowchart TB
         subgraph Logika["Lapisan logika (tanpa DOM)"]
             I18N["i18n.js<br/>teks dua bahasa"]
             DEMO["adapter-demo.js<br/>registry, adapter,<br/>validasi, hash"]
+            GP["github-projects.js<br/>gabung kurasi + repo,<br/>skor relevansi"]
         end
 
         subgraph Data["Lapisan data"]
@@ -37,6 +40,7 @@ flowchart TB
     HTML --> APP
     APP --> I18N
     APP --> DEMO
+    APP --> GP
     APP --> DATA
     APP <--> LS
     APP -- "fetch (hanya baca)" --> GH
@@ -51,10 +55,11 @@ flowchart TB
 | `assets/js/data.js` | Menyimpan seluruh isi portofolio sebagai satu objek `PORTFOLIO` | Tidak ada |
 | `assets/js/i18n.js` | Menyimpan teks antarmuka dan memilih bahasa aktif | Tidak ada |
 | `assets/js/adapter-demo.js` | Logika demo: `AdapterRegistry`, dua adapter, `DataQualityService`, hash, `ingest()` | Web Crypto API |
+| `assets/js/github-projects.js` | Menggabungkan proyek kurasi dengan repository GitHub, memberi kategori dan skor, mengurutkan | Tidak ada |
 | `assets/js/app.js` | Menggambar setiap bagian dan menangani klik serta keyboard | Tiga file JS di atas |
 | `tests/run-tests.mjs` | Memeriksa data, teks dua bahasa, dan logika demo | Node.js |
 
-Aturan ketergantungan: `app.js` boleh memakai file lain, tetapi `data.js`, `i18n.js`, dan `adapter-demo.js` tidak saling memakai dan tidak menyentuh DOM. Karena itu ketiganya bisa diuji lewat Node.js tanpa browser.
+Aturan ketergantungan: `app.js` boleh memakai file lain, tetapi `data.js`, `i18n.js`, `adapter-demo.js`, dan `github-projects.js` tidak saling memakai dan tidak menyentuh DOM. Karena itu ketiganya bisa diuji lewat Node.js tanpa browser.
 
 ## 3. Alur saat halaman dibuka
 
@@ -62,9 +67,27 @@ Aturan ketergantungan: `app.js` boleh memakai file lain, tetapi `data.js`, `i18n
 2. Empat file JavaScript dimuat berurutan: `data.js`, `i18n.js`, `adapter-demo.js`, lalu `app.js`.
 3. `start()` di `app.js` membaca bahasa tersimpan, lalu `renderAll()` menggambar semua bagian dari objek `PORTFOLIO`.
 4. Demo adapter dijalankan sekali dengan payload contoh.
-5. `loadRepos()` mengambil daftar repository dari GitHub API tanpa menghalangi tampilan. Jika gagal, bagian itu menampilkan pesan dan link profil.
+5. Bagian Proyek langsung menampilkan proyek kurasi yang sudah diurutkan, tanpa menunggu internet.
+6. `loadRepos()` mengambil hingga 100 repository dalam **satu** permintaan GitHub API, atau memakai cache `sessionStorage` jika umurnya kurang dari 30 menit.
+7. Hasilnya dipakai dua kali: `buildProjectList()` menyusun ulang bagian Proyek berdasarkan skor relevansi, dan `latestRepos()` mengisi Aktivitas GitHub terbaru berdasarkan waktu push.
+8. Jika permintaan gagal, bagian Proyek tetap berisi proyek kurasi dan bagian Aktivitas menampilkan pesan beserta link profil.
 
-Saat bahasa diganti, `renderAll()` dipanggil lagi. Data tidak diambil ulang karena daftar repository sudah disimpan di variabel `repoCache`.
+Saat bahasa diganti, `renderAll()` dipanggil lagi tanpa mengambil ulang data.
+
+## 3a. Pengurutan proyek
+
+```mermaid
+flowchart LR
+    C["Proyek kurasi<br/>data.js"] --> M["Gabung<br/>cocokkan repoName"]
+    R["Repository publik<br/>GitHub API"] --> F["Saring<br/>fork, arsip, exclude,<br/>tanpa deskripsi"] --> M
+    M --> S["Skor<br/>kurasi + relevansi profil<br/>+ topik + bukti + keaktifan"]
+    S --> T{"Repo otomatis<br/>skor >= minScore?"}
+    T -- ya --> O["Urutkan skor terbesar"]
+    T -- tidak --> X["Tidak tampil"]
+    O --> V["6 teratas tampil,<br/>sisanya lewat Tampilkan semua"]
+```
+
+Skor dibuat transparan: setiap proyek membawa daftar `reasons`, misalnya `+40 kurasi | +35 relevan (api, laravel, canonical)`. Tabelnya muncul di Console saat alamat diberi `?ranking`. Semua bobot ada di `PORTFOLIO.ranking`, sehingga urutan bisa disetel tanpa mengubah kode.
 
 ## 4. Demo adapter dan hubungannya dengan Flowbeat
 
@@ -91,6 +114,9 @@ Rentang validasi di demo (sistolik 40 sampai 300, diastolik 20 sampai 250, denyu
 | Teks isi berbentuk `{ id, en }` | Dua bahasa selalu berdampingan sehingga sulit terlewat | File data lebih panjang |
 | Elemen `<dialog>` bawaan | Fokus terkunci dan tombol Esc sudah diurus browser | Butuh browser dua tahun terakhir |
 | Daftar repository dari API, bukan ditulis manual | Selalu mengikuti akun GitHub | Bergantung pada layanan luar, sehingga perlu penanganan gagal |
+| Proyek diurutkan dengan skor berbasis aturan, bukan model AI | Hasilnya bisa dijelaskan, diuji, dan disetel dari satu file | Kata kunci profil perlu dirawat saat fokus karier berubah |
+| Satu permintaan API untuk dua bagian, ditambah cache 30 menit | Batas GitHub API tanpa login adalah 60 permintaan per jam per alamat IP | Repository baru bisa terlambat tampil hingga 30 menit bagi pengunjung yang sama |
+| Repository otomatis butuh deskripsi dan skor minimum | Repository latihan atau yang belum siap tidak ikut tampil | Repository bagus tanpa deskripsi tidak tampil sampai deskripsinya diisi |
 | Logika demo dipisah dari DOM | Bisa diuji lewat Node.js | Perlu satu baris `module.exports` di akhir file |
 
 ## 6. Keamanan dan privasi
@@ -107,6 +133,7 @@ Rentang validasi di demo (sistolik 40 sampai 300, diastolik 20 sampai 250, denyu
 |---|---|---|
 | Test data | Setiap proyek lengkap, id unik, link valid, isi dua bahasa terisi | `npm test` bagian A dan B |
 | Unit test logika | Pemetaan dua payload ke skema yang sama, penyamaan format waktu, penolakan anomali, deduplikasi | `npm test` bagian C |
+| Unit test pengurutan | Urutan skor, penyaringan, penggabungan tanpa duplikat, topik penanda, kategori, data GitHub gagal diambil | `npm test` bagian D dengan `tests/fixtures/github-repos.json` |
 | Pemeriksaan tampilan | Tata letak desktop dan HP, tema gelap dan terang, dialog, command palette | Dibuka di browser pada lebar 1280 px dan 390 px |
 
 ## 8. Deployment

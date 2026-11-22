@@ -108,6 +108,23 @@ classDiagram
         +string quality_flag
         +string record_hash
     }
+    class GithubProjects {
+        +normalizeRepo(repo) Repo
+        +isEligible(repo, config) bool
+        +categorize(item, config) string
+        +scoreItem(item, config, now) Score
+        +buildProjectList(curated, repos, config, now) RankedProject[]
+        +latestRepos(repos, limit) Repo[]
+    }
+    class RankingConfig {
+        +string[] exclude
+        +int minScore
+        +int maxVisible
+        +KeywordGroup[] profileKeywords
+        +weights
+        +recency
+        +categoryRules
+    }
     class App {
         +renderAll()
         +runDemo()
@@ -128,6 +145,10 @@ classDiagram
     App ..> I18n : memakai
     App ..> AdapterRegistry : memakai
     App ..> DataQualityService : memakai
+    App ..> GithubProjects : memakai
+    Portfolio "1" *-- "1" RankingConfig
+    GithubProjects ..> RankingConfig : membaca
+    GithubProjects ..> Project : menggabungkan
 ```
 
 ## 3. Sequence Diagram: mencoba demo adapter
@@ -187,12 +208,21 @@ sequenceDiagram
     A->>L: baca bahasa
     A->>A: renderAll() dari data.js
     A->>A: jalankan demo dengan payload contoh
-    A-)G: GET /users/muhamadivan1/repos
-    alt berhasil
+    A-->>V: tampilkan proyek kurasi yang sudah diurutkan
+    alt cache sessionStorage masih baru (kurang dari 30 menit)
+        A->>A: pakai daftar repository dari cache
+    else cache kosong atau kedaluwarsa
+        A-)G: GET /users/muhamadivan1/repos?sort=pushed&per_page=100
         G--)A: daftar repository
-        A-->>V: tampilkan enam repository terbaru
+        A->>A: simpan ke cache
+    end
+    alt data tersedia
+        A->>A: buildProjectList() gabung, skor, urutkan
+        A-->>V: bagian Proyek diurutkan berdasarkan relevansi
+        A->>A: latestRepos() urutkan berdasarkan waktu push
+        A-->>V: enam aktivitas GitHub terbaru
     else gagal atau offline
-        A-->>V: tampilkan pesan dan link profil
+        A-->>V: Proyek tetap berisi proyek kurasi, Aktivitas menampilkan pesan dan link profil
     end
 ```
 

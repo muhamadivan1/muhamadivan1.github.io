@@ -41,7 +41,7 @@ Halaman otomatis dimuat ulang setiap kali file disimpan. Ini cara paling nyaman 
 npm test
 ```
 
-Hasil yang benar diakhiri dengan `Hasil: 13 lulus, 0 gagal`. Tidak perlu `npm install` karena tidak ada dependensi.
+Hasil yang benar diakhiri dengan `Hasil: 24 lulus, 0 gagal`. Tidak perlu `npm install` karena tidak ada dependensi.
 
 ## 4. Mengubah isi
 
@@ -55,18 +55,39 @@ Cari bagian `profile` di `data.js`. Yang perlu diperiksa sebelum website dipubli
 - `email`: alamat ini tampil di website publik. Ganti jika ingin memakai email khusus lamaran.
 - `cv`: taruh file PDF di `assets/cv/` lalu isi jalurnya, misalnya `"assets/cv/CV_Muhamad_Ivan_Fadilah.pdf"`. Tombol unduh CV muncul otomatis.
 
-### Menambah link repository proyek
+### Menambah proyek: cukup push ke GitHub
 
-Setelah sebuah proyek di-push ke GitHub, isi `repo` dan `demo` pada proyek itu:
+Repository publik baru otomatis muncul di bagian Proyek jika punya **deskripsi** dan skornya mencapai `ranking.minScore`. Supaya posisinya tepat:
+
+1. Buka halaman repository di GitHub, klik ikon roda gigi di samping **About**.
+2. Isi **Description** dengan satu kalimat masalah dan solusinya.
+3. Isi **Website** jika ada demo.
+4. Isi **Topics** dengan teknologi (misalnya `laravel`, `python`, `sql`) dan penanda:
+
+    | Topik | Fungsi |
+    |---|---|
+    | `portfolio` | Menambah skor 10 |
+    | `featured` | Menambah skor 25, untuk proyek andalan |
+    | `hide-portfolio` | Menyembunyikan dari bagian Proyek |
+    | `category-data`, `category-ai`, `category-backend`, `category-web` | Memaksa kategori filter |
+    | `status-done`, `status-active`, `status-prototype` | Menampilkan label status |
+
+5. Klik **Save changes**. Website ikut berubah paling lama 30 menit kemudian (masa cache), atau langsung jika dibuka di tab baru.
+
+### Menyambungkan proyek kurasi dengan repository
+
+Proyek di `data.js` punya cerita lengkap. Isi `repoName` dengan nama repository-nya, maka link kode, demo, dan tanggal diambil dari GitHub, dan repository itu tidak tampil dua kali:
 
 ```js
-repo: "https://github.com/muhamadivan1/rekap-lamaran",
-demo: "https://muhamadivan1.github.io/rekap-lamaran/",
+repoName: "rekap-lamaran",
+boost: 15,
 ```
 
-Tombol "Lihat kode" dan "Buka demo" muncul otomatis di jendela detail.
+### Menyetel urutan
 
-### Menambah proyek baru
+Semua pengaturan ada di `ranking` dalam `data.js`: kata kunci profil beserta bobotnya, bobot setiap komponen, skor minimum, jumlah yang tampil, dan daftar `exclude`. Setelah mengubah, buka website dengan `?ranking` di akhir alamat lalu lihat tabel skor di Console (`F12`).
+
+### Menambah proyek kurasi dengan cerita lengkap
 
 Salin satu blok proyek di dalam `projects: [ ... ]`, lalu ubah isinya:
 
@@ -74,7 +95,9 @@ Salin satu blok proyek di dalam `projects: [ ... ]`, lalu ubah isinya:
 {
   id: "nama-unik-tanpa-spasi",
   name: "Nama Proyek",
-  category: "web",            // "backend", "web", atau "data"
+  repoName: "",               // nama repository GitHub jika ada
+  boost: 15,                  // bobot kurasi 0 sampai 40
+  category: "web",            // "backend", "web", "data", atau "ai"
   status: "done",             // "done", "active", atau "prototype"
   year: "2026",
   tagline: { id: "Satu kalimat ringkas", en: "One short sentence" },
