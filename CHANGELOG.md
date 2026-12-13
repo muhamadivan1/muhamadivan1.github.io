@@ -2,6 +2,26 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). Versi terbaru di paling atas.
 
+## [2.0.0] - 2026-12-13
+
+### Ditambahkan
+- Tampilan baru bertema "malam pertandingan" dengan tema gelap dan terang, font Archivo dan Source Sans 3 yang disimpan di repo
+- Starting XI: tech stack disusun sebagai formasi 4-3-3 di papan taktik, dibaca otomatis dari README profil GitHub (`assets/js/tech-stack.js`), dengan kartu peran pemain, bangku cadangan, dan tanda Baru untuk teknologi yang baru dipakai
+- Cadangan tech stack di `data.js` bila README tidak bisa dibaca
+- Gaya baca Umum dan Teknis untuk penjelasan proyek dan langkah kerja, serta kolom `plain` di setiap proyek kurasi
+- Papan skor GitHub di hero (repo publik, bahasa, bintang, push terakhir)
+- Bagian Cara saya bekerja (tiga langkah), Publikasi, dan Di luar lapangan kerja
+- Proyek kurasi Pantau Distribusi dan Gerbang Telemetri
+- Pengalaman di Toko Mahyu, sertifikasi IBM Granite, Oracle Academy, dan Dicoding sesuai CV
+- Menu aktif mengikuti bagian yang sedang dibaca, pemain bisa dicari di command palette
+- 9 test baru (total 33) dan proses BPMN ke-4: pembaruan tech stack otomatis
+
+### Diubah
+- Aktivitas GitHub ditampilkan sebagai linimasa dengan waktu relatif
+- Daftar proyek menjadi kartu, kartu teratas dua kolom, 8 proyek tampil sebelum tombol Tampilkan semua
+- Kunci cache GitHub menjadi `github-repos-v2`, ditambah cache `profile-readme-v1`
+- Font tidak lagi diambil dari Google Fonts
+
 ## [1.2.0] - 2026-11-22
 
 ### Ditambahkan
