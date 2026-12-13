@@ -288,3 +288,104 @@ flowchart LR
     PAGES -- "HTTPS" --> BROWSER
     BROWSER -- "fetch daftar repository" --> API
 ```
+
+## 8. Tambahan versi 2.0
+
+### 8.1 Class Diagram: Starting XI
+
+```mermaid
+classDiagram
+    class TechStack {
+        <<module>>
+        +extractTechSection(markdown) string
+        +parseBadge(alt, url) TechItem
+        +parseTechStack(markdown) Stack
+        +roleOfCategory(name) string
+        +buildFormation(stack) Formation
+        +initials(name) string
+        +countTech(stack) number
+    }
+    class Stack {
+        +Category[] categories
+        +string[] recent
+    }
+    class Category {
+        +string name
+        +TechItem[] items
+    }
+    class TechItem {
+        +string name
+        +string color
+        +string logo
+        +string logoColor
+    }
+    class Player {
+        +string category
+        +string role
+        +boolean isNew
+    }
+    class Formation {
+        +Player gk
+        +Player[] def
+        +Player[] mid
+        +Player[] fwd
+        +Category[] bench
+    }
+    TechItem <|-- Player
+    Stack "1" *-- "many" Category
+    Category "1" *-- "many" TechItem
+    Formation "1" o-- "11" Player
+    TechStack ..> Stack : membuat
+    TechStack ..> Formation : membuat
+```
+
+### 8.2 Sequence Diagram: menyusun Starting XI
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor V as Pengunjung
+    participant A as app.js
+    participant C as sessionStorage
+    participant R as raw.githubusercontent.com
+    participant T as TechStack
+    participant D as data.js
+
+    V->>A: membuka halaman
+    A->>T: buildFormation(techStackFallback)
+    A-->>V: lapangan terisi dari cadangan
+    A->>C: baca profile-readme-v1
+    alt cache masih baru (kurang dari 30 menit)
+        C-->>A: teks README
+    else belum ada atau kedaluwarsa
+        A->>R: GET README.md
+        alt berhasil
+            R-->>A: teks README
+            A->>C: simpan
+        else gagal
+            R--xA: galat jaringan
+        end
+    end
+    A->>T: parseTechStack(teks)
+    alt ada teknologi
+        A->>T: buildFormation(hasil)
+        A-->>V: lapangan dan cadangan dari README
+    else kosong
+        A->>D: tetap pakai techStackFallback
+        A-->>V: keterangan "susunan terakhir yang tersimpan"
+    end
+    V->>A: klik pemain
+    A-->>V: kartu pemain (posisi, peran, kategori)
+```
+
+### 8.3 State Diagram: gaya baca
+
+```mermaid
+stateDiagram-v2
+    [*] --> Umum: kunjungan pertama
+    [*] --> Teknis: pilihan tersimpan = tech
+    Umum --> Teknis: klik Teknis
+    Teknis --> Umum: klik Umum
+    note right of Umum: kartu proyek memakai kolom plain
+    note right of Teknis: kartu proyek memakai tagline teknis
+```

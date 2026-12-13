@@ -105,3 +105,40 @@ Status `400` untuk JSON yang tidak valid dibuat oleh `runDemo()` di `app.js`, bu
 | `I18n.t(key)` | Teks antarmuka sesuai bahasa aktif |
 | `I18n.pick(value)` | Memilih `value.id` atau `value.en` |
 | `I18n.setLang(lang)` | Mengganti bahasa dan menyimpannya di `localStorage` |
+
+## 3. Tambahan versi 2.0
+
+### README profil GitHub (raw)
+
+```http
+GET https://raw.githubusercontent.com/muhamadivan1/muhamadivan1/main/README.md
+```
+
+Mengembalikan teks markdown. Bukan GitHub API, jadi tidak memakan kuota 60 permintaan per jam. Yang dibaca hanya teks di antara `<!-- TECH-STACK:START -->` dan `<!-- TECH-STACK:END -->`:
+
+```markdown
+**Languages**<br>
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+
+🆕 **Recently picked up:** Rust
+```
+
+### Ikon teknologi
+
+```http
+GET https://cdn.simpleicons.org/{slug}/{warna}
+```
+
+`slug` diambil dari parameter `logo` di URL badge. Bila gagal dimuat, website menampilkan inisial nama.
+
+### `tech-stack.js` (objek global `TechStack`)
+
+| Fungsi | Masukan | Keluaran |
+|---|---|---|
+| `extractTechSection(markdown)` | Teks README | Teks bagian tech stack, dari penanda atau dari judul "Tech stack" |
+| `parseBadge(alt, url)` | Teks alt dan URL badge | `{ name, color, logo, logoColor }` |
+| `parseTechStack(markdown)` | Teks README | `{ categories: [{ name, items }], recent: [] }` |
+| `roleOfCategory(name)` | Nama kategori README | `language`, `backend`, `frontend`, `data`, `database`, `testing`, `devops`, `tools`, atau `ai` |
+| `buildFormation(stack)` | Hasil `parseTechStack` | `{ gk, def, mid, fwd, bench }` |
+| `initials(name)` | Nama teknologi | Dua huruf, contoh `"FA"` untuk FastAPI |
+| `countTech(stack)` | Hasil `parseTechStack` | Jumlah teknologi |

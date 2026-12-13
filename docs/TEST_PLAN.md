@@ -46,7 +46,17 @@ Test pengurutan memakai data GitHub tiruan di `tests/fixtures/github-repos.json`
 | TA-23 | D. Pengurutan | Setiap skor punya alasan yang bisa dibaca |
 | TA-24 | D. Pengurutan | Aktivitas terbaru diurutkan berdasarkan waktu push, tanpa fork |
 
-Hasil yang diharapkan: `Hasil: 24 lulus, 0 gagal`.
+| TA-25 | A. Data (v2) | Publikasi, `profile.role`, `profile.plain`, `profile.offPitch`, dan `profileReadme` lengkap. TA-02 kini juga mewajibkan kolom `plain` |
+| TA-26 | E. Starting XI | README profil terbaca per kategori dengan warna dan logo |
+| TA-27 | E. Starting XI | Formasi 4-3-3 terisi lengkap, 11 pemain unik, tidak ada yang ganda di cadangan, jumlah total sama |
+| TA-28 | E. Starting XI | Lini belakang berisi database dan test, lini tengah bahasa pemrograman, markup tidak di lini depan |
+| TA-29 | E. Starting XI | Teknologi baru (Rust) otomatis masuk dan diberi tanda baru |
+| TA-30 | E. Starting XI | README tanpa penanda tetap terbaca dari judul Tech stack |
+| TA-31 | E. Starting XI | README kosong atau gagal diambil tidak membuat error |
+| TA-32 | E. Starting XI | Cadangan tech stack di `data.js` bisa dipakai saat offline |
+| TA-33 | E. Starting XI | Inisial dipakai bila ikon gagal dimuat |
+
+Hasil yang diharapkan: `Hasil: 33 lulus, 0 gagal`. Test bagian E memakai salinan README profil di `tests/fixtures/profile-readme.md`.
 
 ## 3. Uji manual
 
@@ -56,7 +66,7 @@ Hasil yang diharapkan: `Hasil: 24 lulus, 0 gagal`.
 | UM-02 | Demo adapter valid | Klik **Kirim ke POST /api/v1/ingest** | Status `201 Created` dan JSON kanonik |
 | UM-03 | Demo adapter anomali | Ubah `sys` menjadi `400`, kirim | Status `422` dengan alasan `systolic di luar rentang` |
 | UM-04 | Demo JSON rusak | Hapus satu tanda kurung kurawal, kirim | Status `400` dan pesan perbaikan |
-| UM-05 | Urutan proyek | Buka bagian Proyek | Flowbeat di urutan pertama, maksimal 6 proyek sebelum tombol |
+| UM-05 | Urutan proyek | Buka bagian Proyek | Flowbeat di urutan pertama dengan kartu dua kolom, maksimal 8 proyek sebelum tombol |
 | UM-06 | Tampilkan semua | Klik **Tampilkan semua** | Seluruh proyek tampil, tombol berubah menjadi **Ringkas daftar** |
 | UM-07 | Filter | Klik setiap filter | Hanya kategori itu yang tampil, angka di tombol sesuai |
 | UM-08 | Detail proyek kurasi | Klik Flowbeat | Masalah, solusi, peran, sorotan, teknologi, dan tombol kode tampil |
@@ -65,10 +75,28 @@ Hasil yang diharapkan: `Hasil: 24 lulus, 0 gagal`.
 | UM-11 | Ganti tema | Klik tombol tema | Warna berganti, pilihan tetap setelah halaman dimuat ulang |
 | UM-12 | Tabel skor | Buka `/?ranking` di tab baru, F12, Console | Tabel berisi proyek, sumber, kategori, skor, dan alasan |
 | UM-13 | GitHub tidak tersedia | F12, tab **Network**, pilih **Offline**, muat ulang di tab baru | Proyek kurasi tetap tampil, Aktivitas menampilkan pesan dan link profil |
-| UM-14 | Tampilan HP | Buka di HP, atau F12 lalu ikon perangkat dengan lebar 390 px | Tidak ada gulir ke samping, semua tombol bisa ditekan |
+| UM-14 | Tampilan HP | Buka di HP, atau F12 lalu ikon perangkat dengan lebar 390 px | Tidak ada gulir ke samping, semua tombol bisa ditekan, lapangan Starting XI tegak |
+| UM-15 | Starting XI | Gulir ke Starting XI | 11 pemain masuk lapangan sekali, kartu pemain menampilkan lini depan |
+| UM-16 | Pilih pemain | Klik setiap lini | Kartu menampilkan nama, posisi, penjelasan, dan kategori README |
+| UM-17 | Tech stack baru | Tambah repo berisi `Cargo.toml`, jalankan workflow di repo profil, buka website di tab baru | Rust muncul di lini tengah atau cadangan dengan tanda Baru |
+| UM-18 | README tidak terbaca | F12, Network, blokir `raw.githubusercontent.com`, muat ulang di tab baru | Lapangan tetap terisi dari cadangan dan muncul keterangan cadangan |
+| UM-19 | Gaya baca | Klik **Teknis** lalu **Umum** | Teks kartu proyek, tiga langkah, dan demo berganti, pilihan tersimpan setelah dimuat ulang |
+| UM-20 | Papan skor | Buka halaman | Angka repo, bahasa, bintang, dan empat push terakhir tampil, atau pesan jelas bila GitHub tidak tersedia |
 
 ## 4. Kriteria lulus rilis
 
 - [ ] `npm test` menunjukkan 0 gagal
-- [ ] UM-01 sampai UM-14 sesuai harapan
+- [ ] UM-01 sampai UM-20 sesuai harapan
 - [ ] Tab **Actions** di GitHub bertanda centang hijau setelah push
+
+## 5. Hasil uji versi 2.0.0 (13 Desember 2026)
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `npm test` | 33 lulus, 0 gagal |
+| Browser desktop 1440 px, tema gelap, ID, mode Umum dan Teknis | Tidak ada galat di Console. Data GitHub, README, dan ikon dialihkan ke data lokal saat uji |
+| Tema terang, EN | Sesuai (tangkapan layar 08) |
+| HP 390 px | Lapangan tegak, tanpa gulir ke samping (tangkapan layar 09 dan 10) |
+| GitHub API, README, dan ikon diblokir | 11 pemain dari cadangan dengan inisial, pesan cadangan tampil, 8 proyek kurasi tampil, tidak ada galat |
+
+Catatan: pengujian di lingkungan pembuatan tidak bisa menjangkau GitHub secara langsung, jadi permintaan ke GitHub diganti data tiruan. Periksa UM-17 setelah di-push.

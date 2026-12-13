@@ -56,10 +56,11 @@ flowchart TB
 | `assets/js/i18n.js` | Menyimpan teks antarmuka dan memilih bahasa aktif | Tidak ada |
 | `assets/js/adapter-demo.js` | Logika demo: `AdapterRegistry`, dua adapter, `DataQualityService`, hash, `ingest()` | Web Crypto API |
 | `assets/js/github-projects.js` | Menggabungkan proyek kurasi dengan repository GitHub, memberi kategori dan skor, mengurutkan | Tidak ada |
-| `assets/js/app.js` | Menggambar setiap bagian dan menangani klik serta keyboard | Tiga file JS di atas |
+| `assets/js/tech-stack.js` | Membaca bagian tech stack dari README profil dan menyusun formasi 4-3-3 | Tidak ada |
+| `assets/js/app.js` | Menggambar setiap bagian dan menangani klik serta keyboard | Empat file JS di atas |
 | `tests/run-tests.mjs` | Memeriksa data, teks dua bahasa, dan logika demo | Node.js |
 
-Aturan ketergantungan: `app.js` boleh memakai file lain, tetapi `data.js`, `i18n.js`, `adapter-demo.js`, dan `github-projects.js` tidak saling memakai dan tidak menyentuh DOM. Karena itu ketiganya bisa diuji lewat Node.js tanpa browser.
+Aturan ketergantungan: `app.js` boleh memakai file lain, tetapi `data.js`, `i18n.js`, `adapter-demo.js`, `github-projects.js`, dan `tech-stack.js` tidak saling memakai dan tidak menyentuh DOM. Karena itu ketiganya bisa diuji lewat Node.js tanpa browser.
 
 ## 3. Alur saat halaman dibuka
 
@@ -151,3 +152,41 @@ flowchart LR
 ```
 
 Tidak ada langkah build. GitHub Pages menyajikan isi branch `main` apa adanya. File `.nojekyll` memastikan GitHub tidak memproses file dengan Jekyll.
+
+## 9. Tambahan versi 2.0: Starting XI dari README profil
+
+```mermaid
+flowchart LR
+    subgraph Repos["Repository publik"]
+        R1["pantau-distribusi<br/>requirements.txt, package.json"]
+        R2["gerbang-telemetri<br/>go.mod"]
+        R3["repo baru<br/>Cargo.toml"]
+    end
+    subgraph Profil["Repo profil muhamadivan1"]
+        GA["GitHub Action harian<br/>update_tech_stack.py"]
+        MD["README.md<br/>TECH-STACK:START ... END"]
+    end
+    subgraph Web["Website portofolio"]
+        F["fetch raw README"]
+        P["TechStack.parseTechStack"]
+        B["TechStack.buildFormation"]
+        UI["Papan taktik + cadangan"]
+        FB[("techStackFallback<br/>di data.js")]
+    end
+    R1 --> GA
+    R2 --> GA
+    R3 --> GA
+    GA -- "commit bila berubah" --> MD
+    MD -- "raw.githubusercontent.com" --> F --> P --> B --> UI
+    FB -. "bila README gagal" .-> B
+```
+
+Keputusan desain:
+
+| Keputusan | Alasan |
+|---|---|
+| Website membaca README profil, bukan memanggil `/languages` setiap repo | Satu permintaan saja dan tidak memakai kuota GitHub API. Deteksi berat (manifest, file penanda) sudah dikerjakan GitHub Action di repo profil |
+| Formasi disusun oleh fungsi murni tanpa DOM | Bisa diuji lewat Node.js dengan salinan README |
+| Warna dan logo diambil dari URL badge shields.io di README | Satu sumber kebenaran: warna di website sama dengan di profil GitHub |
+| Ikon dari Simple Icons dengan inisial sebagai cadangan | Ikon yang tidak tersedia (misalnya IBM) tetap tampil rapi |
+| Gaya baca diatur atribut `data-read` di `<html>` | Teks statis cukup disembunyikan lewat CSS, teks dinamis dipilih di JavaScript |

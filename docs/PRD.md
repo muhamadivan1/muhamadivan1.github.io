@@ -104,5 +104,40 @@ Website ini menjawab ketiganya dengan satu halaman yang menampilkan proyek berik
 |---|---|
 | 1.0 | Semua kebutuhan di dokumen ini |
 | 1.1 | Proyek otomatis dari GitHub dengan urutan relevansi (FR-15 sampai FR-18) |
-| 1.2 | Tangkapan layar di detail proyek dan tombol unduh CV |
+| 1.2 | Dokumentasi lengkap dan panduan GitHub |
+| 2.0 | Desain ulang, Starting XI dari README profil, gaya baca Umum dan Teknis, papan skor, publikasi (FR-19 sampai FR-26) |
+| 2.1 | Tangkapan layar di detail proyek dan tombol unduh CV |
 | 1.3 | Halaman studi kasus Flowbeat dengan diagram arsitektur |
+
+## 9. Tambahan versi 2.0
+
+### Latar belakang
+
+Versi 1 sudah memperbarui daftar proyek otomatis, tetapi tech stack masih ditulis manual dan penjelasan proyek hanya cocok untuk pembaca teknis. Padahal pembaca portofolio beragam: HR dan perekrut yang bukan engineer, sampai engineer senior yang ingin melihat detail. Website juga perlu ciri khas yang mudah diingat.
+
+### Tujuan
+
+| Tujuan | Ukuran |
+|---|---|
+| Pembaca awam paham apa yang saya kerjakan dalam 10 detik | Satu kalimat sederhana di hero dan tiga langkah kerja tanpa istilah teknis |
+| Tech stack selalu sesuai pekerjaan terbaru | Teknologi baru di repo publik muncul tanpa mengubah kode website |
+| Ciri khas yang mudah diingat | Starting XI: tech stack sebagai formasi sepak bola |
+
+### Kebutuhan fungsional baru
+
+| ID | Kebutuhan |
+|---|---|
+| FR-19 | Website membaca bagian tech stack dari README profil GitHub dan menyusunnya menjadi formasi 4-3-3 beserta cadangan |
+| FR-20 | Bila README tidak terbaca, website memakai `techStackFallback` dan menampilkan keterangannya |
+| FR-21 | Teknologi di baris "Recently picked up" diberi tanda Baru |
+| FR-22 | Pengunjung bisa memilih pemain untuk melihat posisi, penjelasan peran, dan kategori README |
+| FR-23 | Pengunjung bisa memilih gaya baca Umum atau Teknis, dan pilihannya tersimpan |
+| FR-24 | Hero menampilkan papan skor GitHub (repo publik, bahasa, bintang, empat push terakhir) |
+| FR-25 | Website menampilkan publikasi dengan tautan DOI bila ada |
+| FR-26 | Command palette bisa mencari pemain Starting XI |
+
+### Kebutuhan non-fungsional baru
+
+- Tidak memakai logo, nama dagang, atau aset resmi klub sepak bola. Unsur sepak bola hanya berupa konsep (formasi, papan skor, garis lapangan) dan warna biru.
+- Font disimpan di repo, sehingga tidak bergantung Google Fonts.
+- README diambil dari raw.githubusercontent.com, bukan GitHub API, sehingga tidak memakan kuota 60 permintaan per jam.

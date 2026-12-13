@@ -65,3 +65,18 @@ Proses ini adalah alur kerja harian saat mengubah kode website. Urutan commit un
 | Commit bertahap | Pemilik | Satu commit untuk satu bagian perubahan |
 | Jalankan pages build and deployment | GitHub | Terlihat di tab **Actions** |
 | Periksa website di tab baru | Pemilik | Tab baru menghindari cache 30 menit, `?ranking` menampilkan tabel skor di Console |
+
+## 4. Pembaruan tech stack otomatis
+
+Berkas: [bpmn/04-pembaruan-tech-stack.bpmn](bpmn/04-pembaruan-tech-stack.bpmn)
+
+![Pembaruan tech stack otomatis](bpmn/04-pembaruan-tech-stack.png)
+
+| Langkah | Penjelasan |
+|---|---|
+| Push repo dengan teknologi baru | Pemilik cukup bekerja seperti biasa, tidak perlu mengubah website |
+| Workflow harian | GitHub Action di repo profil membaca semua repo publik setiap pagi, atau saat dijalankan manual |
+| Deteksi | Bahasa dari GitHub, paket dari file manifest, dan file penanda seperti `render.yaml` |
+| Ada teknologi yang berubah? | Bila sama, tidak ada commit. Bila berubah, bagian TECH-STACK di README ditulis ulang |
+| Ambil README profil | Dilakukan browser pengunjung saat halaman dibuka. Bila gagal, dipakai cadangan di `data.js` |
+| Susun formasi | `TechStack.buildFormation` menempatkan 11 teknologi di lapangan dan sisanya di cadangan |

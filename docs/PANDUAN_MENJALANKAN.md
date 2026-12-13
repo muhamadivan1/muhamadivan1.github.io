@@ -135,3 +135,21 @@ Payload contoh ada di `assets/js/adapter-demo.js`, pada `SAMPLE_PAYLOADS`. Ganti
 | Perubahan tidak muncul setelah push | Cache browser atau GitHub Pages belum selesai | Tunggu dua menit, lalu tekan `Ctrl + Shift + R` |
 | `python` tidak dikenali | Python belum terpasang atau namanya berbeda | Coba `python3` atau `py`, atau pakai Live Server |
 | `npm` tidak dikenali | Node.js belum terpasang | Pasang dari https://nodejs.org (pilih versi LTS) |
+
+## 6. Tambahan versi 2.0
+
+### Mengubah tech stack (Starting XI)
+
+Tech stack tidak ditulis di website. Sumbernya README profil GitHub (repository `muhamadivan1`), yang diperbarui otomatis oleh GitHub Action di repo itu.
+
+- **Teknologi baru**: cukup push repo publik yang memakai teknologi itu. Besok paginya muncul sendiri, atau jalankan workflow **Update tech stack** secara manual di repo profil.
+- **Tools yang tidak terlihat dari kode** (Figma, Jira, dan sejenisnya): tambahkan di `always_show` pada `.github/tech-stack.json` di repo profil.
+- **Cadangan offline** di `assets/js/data.js` (`techStackFallback`): perbarui sesekali dengan menyalin bagian tech stack terbaru. Website memakai cadangan ini hanya bila README tidak bisa dibaca.
+
+### Menulis penjelasan sederhana
+
+Setiap proyek kurasi wajib punya kolom `plain` (diperiksa `npm test`). Tulis satu sampai dua kalimat seolah menjelaskan ke orang tua atau teman yang bukan orang IT, misalnya memakai perumpamaan penerjemah atau kurir.
+
+### Menambah publikasi
+
+Tambahkan objek di `publications` pada `data.js`. Isi `url` dengan alamat DOI lengkap (`https://doi.org/...`), atau `""` bila belum ada. Isi `scholar` dengan alamat profil Google Scholar agar tombolnya muncul.

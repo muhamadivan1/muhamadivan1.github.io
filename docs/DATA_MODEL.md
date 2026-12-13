@@ -169,6 +169,62 @@ Hasil akhir `buildProjectList()` yang dipakai tampilan. Isinya semua kolom PROJE
 |---|---|---|---|
 | `theme` | `localStorage` | `"dark"` atau `"light"` | Sampai dihapus pengunjung |
 | `lang` | `localStorage` | `"id"` atau `"en"` | Sampai dihapus pengunjung |
-| `github-repos-v1` | `sessionStorage` | `{ time, repos }`, respons GitHub API | 30 menit, atau sampai tab ditutup |
+| `read` | `localStorage` | `"plain"` (Umum) atau `"tech"` (Teknis) | Sampai dihapus pengunjung |
+| `github-repos-v2` | `sessionStorage` | `{ time, value }`, respons GitHub API | 30 menit, atau sampai tab ditutup |
+| `profile-readme-v1` | `sessionStorage` | `{ time, value }`, teks README profil | 30 menit, atau sampai tab ditutup |
 
 Tidak ada data pengunjung yang dikirim ke server mana pun.
+
+## 6. Tambahan versi 2
+
+### Kolom baru di PROJECT
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `plain` | `{ id, en }` | ya (proyek kurasi) | Penjelasan satu sampai dua kalimat untuk pembaca awam, dipakai di mode Umum dan kotak "Dengan bahasa sederhana" |
+
+### Kolom baru di PROFILE
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `role` | `{ id, en }` | Jabatan yang tampil di bawah nama |
+| `plain` | `{ id, en }` | Satu kalimat untuk pengunjung awam di hero |
+| `facts` | `[{ value, label: { id, en } }]` | Angka singkat di hero, sesuai CV |
+| `offPitch` | `{ id, en }` | Sisi personal di bagian kontak |
+| `profileReadme` | `string` | Alamat raw README profil GitHub, sumber Starting XI |
+
+### PUBLICATION
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `year` | `string` | Tahun terbit |
+| `type` | `"book"` atau `"article"` | Label di daftar |
+| `title` | `string` | Judul asli, tidak diterjemahkan |
+| `venue` | `string` | Jurnal, prosiding, atau penerbit |
+| `url` | `string` | DOI atau tautan, `""` bila belum ada |
+
+### TECH_STACK (hasil `TechStack.parseTechStack`)
+
+```mermaid
+erDiagram
+    TECH_STACK ||--|{ TECH_CATEGORY : "berisi"
+    TECH_CATEGORY ||--|{ TECH_ITEM : "berisi"
+    TECH_STACK {
+        string_array recent "nama dari baris Recently picked up"
+    }
+    TECH_CATEGORY {
+        string name "contoh: Languages, Backend & APIs"
+    }
+    TECH_ITEM {
+        string name "alt badge, contoh: Python"
+        string color "hex dari URL badge, contoh: 3776AB"
+        string logo "slug Simple Icons, contoh: python"
+        string logoColor "warna ikon"
+    }
+```
+
+`PORTFOLIO.techStackFallback` memakai bentuk yang sama dan dipakai bila README tidak terbaca.
+
+### PLAYER (hasil `TechStack.buildFormation`)
+
+Setiap pemain adalah TECH_ITEM ditambah `category` (kategori README), `role` (`language`, `backend`, `frontend`, `data`, `database`, `testing`, `devops`, `tools`, `ai`), dan `isNew` (ada di daftar `recent`). Formasi berbentuk `{ gk, def[4], mid[3], fwd[3], bench[{ name, items }] }`.
