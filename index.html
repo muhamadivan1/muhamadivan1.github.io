@@ -1,188 +1,332 @@
 <!DOCTYPE html>
 <!--
   index.html
-  Kerangka halaman portofolio. File ini hanya berisi "wadah" kosong.
-  Isinya (proyek, pengalaman, dan lain-lain) diisi oleh assets/js/app.js
-  dari data di assets/js/data.js. Jadi untuk mengubah isi, ubah data.js saja.
+  Kerangka halaman portofolio versi 2. File ini hanya berisi "wadah".
+  Isinya (proyek, tech stack, aktivitas, dan lain-lain) diisi oleh assets/js/app.js
+  dari data di assets/js/data.js, GitHub API, dan README profil GitHub.
+  Untuk mengubah isi, cukup ubah data.js.
 -->
-<html lang="id">
+<html lang="id" data-read="plain">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Muhamad Ivan Fadilah | Portofolio Sistem Informasi</title>
-    <meta name="description" content="Portofolio Muhamad Ivan Fadilah, lulusan S2 Sistem Informasi Telkom University. Backend API, aplikasi web, dan analisis data." />
+    <title>Muhamad Ivan Fadilah | Backend & Data Integration Engineer</title>
+    <meta name="description" content="Portofolio Muhamad Ivan Fadilah, lulusan S2 Sistem Informasi Telkom University. Backend API, integrasi data, dan aplikasi web yang dipakai orang sungguhan." />
+    <meta name="theme-color" content="#061127" />
 
-    <!-- Tampilan saat link dibagikan di WhatsApp atau LinkedIn -->
-    <meta property="og:title" content="Muhamad Ivan Fadilah | Portofolio" />
-    <meta property="og:description" content="Backend API, aplikasi web, dan analisis data. Lulusan S2 Sistem Informasi Telkom University." />
+    <!-- Tampilan saat link dibagikan di WhatsApp, LinkedIn, atau Instagram -->
+    <meta property="og:title" content="Muhamad Ivan Fadilah | Backend & Data Integration Engineer" />
+    <meta property="og:description" content="Backend API, integrasi data, dan aplikasi web. Lulusan S2 Sistem Informasi Telkom University." />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://muhamadivan1.github.io/" />
 
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
-
-    <!-- Font: IBM Plex Sans untuk teks, IBM Plex Mono untuk kode -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
+    <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/css/style.css" />
 
-    <!-- Pasang tema sebelum halaman digambar supaya tidak berkedip dari terang ke gelap -->
+    <!-- Pasang tema dan gaya baca sebelum halaman digambar, supaya tidak berkedip -->
     <script>
       (function () {
-        var theme = null;
-        try { theme = localStorage.getItem("theme"); } catch (e) {}
+        var theme = null, read = null;
+        try { theme = localStorage.getItem("theme"); read = localStorage.getItem("read"); } catch (e) {}
         if (theme !== "light" && theme !== "dark") {
           theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         }
         document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.read = read === "tech" ? "tech" : "plain";
       })();
     </script>
   </head>
-
   <body>
-    <a class="skip-link" href="#main">Lewati ke isi</a>
+    <a class="skip" href="#isi" data-i18n="skip">Langsung ke isi</a>
 
     <!-- ===================== NAVIGASI ===================== -->
     <header class="topbar">
       <div class="wrap topbar-inner">
-        <a class="brand" href="#top" aria-label="Kembali ke atas">
-          <span class="brand-mark" aria-hidden="true">{ }</span>
-          <span class="brand-name">ivan.fadilah</span>
+        <a class="brand" href="#beranda" aria-label="Muhamad Ivan Fadilah, kembali ke atas">
+          <!-- Tanda kickoff: lingkaran tengah lapangan, garis tengah, dan titik sepak mula -->
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="29" height="29" rx="7" />
+            <path d="M16 3v26" />
+            <circle cx="16" cy="16" r="6.5" />
+            <circle class="dot" cx="16" cy="16" r="1.8" />
+          </svg>
+          <span class="brand-name">ivan<span>.</span>fadilah</span>
         </a>
 
         <nav class="nav" aria-label="Navigasi utama">
-          <a href="#proyek" data-i18n="nav_projects"></a>
-          <a href="#pengalaman" data-i18n="nav_experience"></a>
-          <a href="#keahlian" data-i18n="nav_skills"></a>
-          <a href="#kontak" data-i18n="nav_contact"></a>
+          <a href="#proyek" data-i18n="nav_projects">Proyek</a>
+          <a href="#starting-xi" data-i18n="nav_xi">Starting XI</a>
+          <a href="#aktivitas" data-i18n="nav_activity">Aktivitas</a>
+          <a href="#perjalanan" data-i18n="nav_journey">Perjalanan</a>
+          <a href="#publikasi" data-i18n="nav_pubs">Publikasi</a>
+          <a href="#kontak" data-i18n="nav_contact">Kontak</a>
         </nav>
 
         <div class="tools">
-          <button class="tool tool-palette" id="btn-palette" type="button">
-            <span data-i18n="palette_open"></span>
+          <button type="button" class="tool palette-btn" id="btn-palette">
+            <span data-i18n="palette_open">Cari atau lompat</span>
             <kbd>Ctrl K</kbd>
           </button>
-          <button class="tool" id="btn-lang" type="button"></button>
-          <button class="tool" id="btn-theme" type="button" aria-pressed="false">
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" /></svg>
+          <button type="button" class="tool" id="btn-lang">EN</button>
+          <button type="button" class="tool" id="btn-theme" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 0 0 16z" class="fill" /></svg>
           </button>
         </div>
       </div>
     </header>
 
-    <main id="main">
-      <!-- ===================== HERO + DEMO ADAPTER ===================== -->
-      <section class="hero wrap" id="top">
-        <div class="hero-intro">
-          <h1 id="hero-name"></h1>
-          <p class="hero-headline" id="hero-headline"></p>
-          <p class="hero-summary" id="hero-summary"></p>
-          <div class="actions" id="hero-actions"></div>
+    <main id="isi">
+      <!-- ===================== HERO ===================== -->
+      <section class="hero" id="beranda">
+        <!-- Garis lapangan di latar belakang, digambar sekali saat halaman dibuka -->
+        <svg class="pitch-lines" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path d="M600 0v640" />
+          <circle cx="600" cy="320" r="120" />
+          <circle cx="600" cy="320" r="5" class="spot" />
+          <path d="M1200 140h-170v360h170" />
+          <path d="M1200 230h-70v180h70" />
+          <path d="M1030 250a90 90 0 0 0 0 140" />
+          <path d="M0 140h170v360H0" />
+          <path d="M0 230h70v180H0" />
+          <path d="M170 250a90 90 0 0 1 0 140" />
+        </svg>
+
+        <div class="wrap hero-grid">
+          <div class="hero-text">
+            <p class="status-pill"><span class="pulse" aria-hidden="true"></span><span data-i18n="hero_status">Terbuka untuk peluang kerja</span></p>
+            <h1 id="hero-name">Muhamad Ivan Fadilah</h1>
+            <p class="hero-role" id="hero-role"></p>
+            <p class="hero-plain" id="hero-plain"></p>
+            <p class="hero-tech" id="hero-tech"></p>
+            <div class="actions" id="hero-actions"></div>
+            <dl class="facts" id="hero-facts"></dl>
+          </div>
+
+          <!-- Papan skor GitHub: angka diambil langsung dari GitHub API -->
+          <aside class="scoreboard" aria-labelledby="board-title">
+            <div class="scoreboard-head">
+              <h2 id="board-title" data-i18n="board_title">Papan skor GitHub</h2>
+              <span class="live"><span class="pulse" aria-hidden="true"></span><span data-i18n="board_live">Langsung dari GitHub</span></span>
+            </div>
+            <dl class="score-grid" id="board-stats"></dl>
+            <div class="score-last" id="board-last"></div>
+          </aside>
         </div>
+      </section>
 
-        <!-- Demo interaktif: payload berbeda -> satu skema kanonik -->
-        <div class="demo" aria-labelledby="demo-title">
-          <div class="demo-head">
-            <h2 id="demo-title" data-i18n="demo_title"></h2>
-            <p data-i18n="demo_lead"></p>
-          </div>
-
-          <div class="demo-body">
-            <div class="demo-pane">
-              <div class="pane-bar">
-                <span class="pane-title" data-i18n="demo_input"></span>
-                <div class="tabs" role="tablist" id="demo-tabs"></div>
-              </div>
-              <textarea id="demo-input" spellcheck="false" aria-label="Payload JSON"></textarea>
-            </div>
-
-            <div class="demo-pane">
-              <div class="pane-bar">
-                <span class="pane-title" data-i18n="demo_output"></span>
-                <span class="http" id="demo-status"></span>
-              </div>
-              <pre id="demo-output" aria-live="polite" tabindex="0"></pre>
+      <!-- ===================== CARA KERJA ===================== -->
+      <section class="section how" aria-labelledby="how-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="how-title" data-i18n="how_title">Cara saya bekerja</h2>
+            <div class="read-toggle" role="group" aria-labelledby="read-label">
+              <span id="read-label" data-i18n="read_label">Gaya baca</span>
+              <button type="button" data-read-set="plain" data-i18n="read_plain">Umum</button>
+              <button type="button" data-read-set="tech" data-i18n="read_tech">Teknis</button>
             </div>
           </div>
-
-          <div class="demo-foot">
-            <button class="btn btn-primary" id="demo-send" type="button" data-i18n="demo_send"></button>
-            <button class="btn" id="demo-reset" type="button" data-i18n="demo_reset"></button>
-            <span class="demo-note" data-i18n="demo_note"></span>
-          </div>
+          <ol class="steps">
+            <li>
+              <span class="step-no" aria-hidden="true">1</span>
+              <h3 data-i18n="how_1_t"></h3>
+              <p class="only-plain" data-i18n="how_1_d"></p>
+              <p class="only-tech" data-i18n="how_1_x"></p>
+            </li>
+            <li>
+              <span class="step-no" aria-hidden="true">2</span>
+              <h3 data-i18n="how_2_t"></h3>
+              <p class="only-plain" data-i18n="how_2_d"></p>
+              <p class="only-tech" data-i18n="how_2_x"></p>
+            </li>
+            <li>
+              <span class="step-no" aria-hidden="true">3</span>
+              <h3 data-i18n="how_3_t"></h3>
+              <p class="only-plain" data-i18n="how_3_d"></p>
+              <p class="only-tech" data-i18n="how_3_x"></p>
+            </li>
+          </ol>
         </div>
       </section>
 
       <!-- ===================== PROYEK ===================== -->
-      <section class="section wrap" id="proyek">
-        <div class="section-head">
-          <h2 data-i18n="projects_title"></h2>
-          <p data-i18n="projects_lead"></p>
-        </div>
-        <div class="filters" id="project-filters" role="group" aria-label="Filter proyek"></div>
-        <ul class="project-list" id="project-list"></ul>
-        <button class="btn project-more" id="project-more" type="button" hidden></button>
-      </section>
-
-      <!-- ===================== PENGALAMAN ===================== -->
-      <section class="section wrap" id="pengalaman">
-        <div class="section-head"><h2 data-i18n="experience_title"></h2></div>
-        <ol class="timeline" id="experience-list"></ol>
-      </section>
-
-      <!-- ===================== KEAHLIAN ===================== -->
-      <section class="section wrap" id="keahlian">
-        <div class="section-head"><h2 data-i18n="skills_title"></h2></div>
-        <dl class="skills" id="skill-list"></dl>
-      </section>
-
-      <!-- ===================== PENDIDIKAN + SERTIFIKASI ===================== -->
-      <section class="section wrap two-col" id="pendidikan">
-        <div>
-          <div class="section-head"><h2 data-i18n="education_title"></h2></div>
-          <ul class="plain-list" id="education-list"></ul>
-        </div>
-        <div>
-          <div class="section-head"><h2 data-i18n="cert_title"></h2></div>
-          <ul class="plain-list" id="cert-list"></ul>
+      <section class="section" id="proyek" aria-labelledby="projects-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2 id="projects-title" data-i18n="projects_title">Proyek</h2>
+              <p class="lead" data-i18n="projects_lead"></p>
+            </div>
+            <div class="read-toggle" role="group" aria-label="Gaya baca">
+              <button type="button" data-read-set="plain" data-i18n="read_plain">Umum</button>
+              <button type="button" data-read-set="tech" data-i18n="read_tech">Teknis</button>
+            </div>
+          </div>
+          <div class="chips" id="project-filters" role="group" aria-label="Filter kategori"></div>
+          <ul class="project-grid" id="project-list"></ul>
+          <button type="button" class="btn btn-ghost more" id="project-more" hidden></button>
         </div>
       </section>
 
-      <!-- ===================== GITHUB ===================== -->
-      <section class="section wrap" id="github">
-        <div class="section-head"><h2 data-i18n="github_title"></h2></div>
-        <ul class="repo-list" id="repo-list"></ul>
+      <!-- ===================== STARTING XI ===================== -->
+      <section class="section xi" id="starting-xi" aria-labelledby="xi-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2 id="xi-title" data-i18n="xi_title">Starting XI</h2>
+              <p class="lead" data-i18n="xi_lead"></p>
+            </div>
+            <p class="xi-count" id="xi-count"></p>
+          </div>
+
+          <div class="xi-layout">
+            <!-- Papan taktik. Pemain diisi oleh app.js dari README profil GitHub. -->
+            <div class="pitch" id="pitch">
+              <svg class="pitch-board" viewBox="0 0 1050 680" preserveAspectRatio="none" aria-hidden="true">
+                <rect x="10" y="10" width="1030" height="660" rx="6" />
+                <path d="M525 10v660" />
+                <circle cx="525" cy="340" r="92" />
+                <path d="M10 160h160v360H10M1040 160H880v360h160" />
+                <path d="M10 255h55v170H10M1040 255h-55v170h55" />
+                <path d="M170 280a80 80 0 0 1 0 120M880 280a80 80 0 0 0 0 120" />
+              </svg>
+              <div class="pitch-players" id="pitch-players"></div>
+            </div>
+
+            <aside class="player-card" id="player-card" aria-live="polite">
+              <p class="muted" data-i18n="xi_pick">Pilih salah satu pemain di lapangan.</p>
+            </aside>
+          </div>
+
+          <ul class="lines" id="xi-lines"></ul>
+
+          <div class="bench">
+            <h3 data-i18n="xi_bench">Cadangan</h3>
+            <p class="lead small" data-i18n="xi_bench_lead"></p>
+            <div class="bench-groups" id="bench"></div>
+          </div>
+          <p class="source-note" id="xi-source"></p>
+        </div>
       </section>
 
-      <!-- ===================== KONTAK ===================== -->
-      <section class="section wrap contact" id="kontak">
-        <div class="section-head">
-          <h2 data-i18n="contact_title"></h2>
-          <p data-i18n="contact_lead"></p>
+      <!-- ===================== DEMO ===================== -->
+      <section class="section demo" id="coba" aria-labelledby="demo-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2 id="demo-title" data-i18n="demo_title">Coba langsung</h2>
+              <p class="lead only-tech" data-i18n="demo_lead"></p>
+              <p class="lead only-plain" data-i18n="demo_plain"></p>
+            </div>
+          </div>
+          <div class="demo-tabs" id="demo-tabs" role="tablist"></div>
+          <div class="demo-grid">
+            <div class="panel">
+              <label class="panel-label" for="demo-input" data-i18n="demo_input">Payload masuk</label>
+              <textarea id="demo-input" spellcheck="false" rows="14"></textarea>
+              <div class="actions">
+                <button type="button" class="btn btn-primary" id="demo-send" data-i18n="demo_send">Kirim</button>
+                <button type="button" class="btn btn-ghost" id="demo-reset" data-i18n="demo_reset">Kembalikan contoh</button>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-label"><span data-i18n="demo_output">Respons</span> <span class="http" id="demo-status"></span></div>
+              <pre id="demo-output" class="code"></pre>
+            </div>
+          </div>
+          <p class="note" data-i18n="demo_note"></p>
         </div>
-        <div class="actions" id="contact-actions"></div>
+      </section>
+
+      <!-- ===================== AKTIVITAS ===================== -->
+      <section class="section" id="aktivitas" aria-labelledby="activity-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2 id="activity-title" data-i18n="activity_title">Aktivitas terbaru</h2>
+              <p class="lead" data-i18n="activity_lead"></p>
+            </div>
+          </div>
+          <ol class="feed" id="repo-list"></ol>
+        </div>
+      </section>
+
+      <!-- ===================== PERJALANAN ===================== -->
+      <section class="section" id="perjalanan" aria-labelledby="journey-title">
+        <div class="wrap">
+          <h2 id="journey-title" data-i18n="journey_title">Perjalanan</h2>
+          <div class="journey">
+            <div>
+              <h3 class="sub-title" data-i18n="experience_title">Pengalaman</h3>
+              <ol class="timeline" id="experience-list"></ol>
+            </div>
+            <div class="journey-side">
+              <h3 class="sub-title" data-i18n="education_title">Pendidikan</h3>
+              <ul class="plain-list" id="education-list"></ul>
+              <h3 class="sub-title" data-i18n="cert_title">Sertifikasi</h3>
+              <ul class="plain-list" id="cert-list"></ul>
+              <h3 class="sub-title" data-i18n="skills_title">Keahlian</h3>
+              <dl class="skills" id="skill-list"></dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== PUBLIKASI ===================== -->
+      <section class="section" id="publikasi" aria-labelledby="pubs-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2 id="pubs-title" data-i18n="pubs_title">Publikasi</h2>
+              <p class="lead" data-i18n="pubs_lead"></p>
+            </div>
+            <div id="pubs-scholar"></div>
+          </div>
+          <ol class="pubs" id="pub-list"></ol>
+        </div>
+      </section>
+
+      <!-- ===================== DI LUAR LAPANGAN + KONTAK ===================== -->
+      <section class="section contact" id="kontak" aria-labelledby="contact-title">
+        <div class="wrap contact-grid">
+          <div>
+            <h2 id="contact-title" data-i18n="contact_title">Mari bekerja sama</h2>
+            <p class="lead" data-i18n="contact_lead"></p>
+            <div class="actions" id="contact-actions"></div>
+          </div>
+          <aside class="offpitch" aria-labelledby="offpitch-title">
+            <h3 id="offpitch-title" data-i18n="offpitch_title">Di luar lapangan kerja</h3>
+            <p id="offpitch-text"></p>
+          </aside>
+        </div>
       </section>
     </main>
 
-    <footer class="footer wrap">
-      <span>© <span id="year"></span> Muhamad Ivan Fadilah. <span data-i18n="footer"></span></span>
-      <a id="footer-source" href="https://github.com/muhamadivan1" data-i18n="footer_source"></a>
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <p data-i18n="footer"></p>
+        <p class="small" data-i18n="footer_disclaimer"></p>
+        <p class="small">
+          &copy; <span id="year"></span> Muhamad Ivan Fadilah.
+          <a id="footer-source" href="https://github.com/muhamadivan1/muhamadivan1.github.io" target="_blank" rel="noopener noreferrer" data-i18n="footer_source">Kode sumber</a>
+        </p>
+      </div>
     </footer>
 
-    <!-- Jendela detail proyek (diisi oleh app.js) -->
+    <!-- ===================== DIALOG ===================== -->
     <dialog class="dialog" id="project-dialog" aria-labelledby="dialog-title"></dialog>
 
-    <!-- Command palette: Ctrl+K atau tombol "/" -->
     <dialog class="dialog palette" id="palette" aria-label="Command palette">
-      <input id="palette-input" type="text" autocomplete="off" />
+      <input type="text" id="palette-input" autocomplete="off" spellcheck="false" />
       <ul id="palette-list" role="listbox"></ul>
     </dialog>
 
-    <!-- Urutan penting: data dan i18n dulu, baru logika, terakhir app.js -->
+    <!-- Urutan penting: data dan logika murni dulu, app.js terakhir -->
     <script src="assets/js/data.js"></script>
     <script src="assets/js/i18n.js"></script>
     <script src="assets/js/adapter-demo.js"></script>
     <script src="assets/js/github-projects.js"></script>
+    <script src="assets/js/tech-stack.js"></script>
     <script src="assets/js/app.js"></script>
   </body>
 </html>
