@@ -150,6 +150,35 @@ PROCESSES = [
             ("t8", "e2", "", "h"),
         ],
     },
+    {
+        "file": "04-pembaruan-tech-stack.bpmn",
+        "id": "Proses_TechStack",
+        "name": "Pembaruan tech stack otomatis (Starting XI)",
+        "lanes": ["Pemilik (Ivan)", "GitHub Action repo profil", "Website portofolio", "Pengunjung"],
+        "elements": [
+            ("s1", "startEvent", "Push repo dengan teknologi baru", 0, 0, 0),
+            ("t1", "serviceTask", "Workflow harian membaca semua repo publik", 1, 1, 0),
+            ("t2", "serviceTask", "Deteksi bahasa, manifest, dan file penanda", 1, 2, 0),
+            ("g1", "exclusiveGateway", "Ada teknologi yang berubah?", 1, 3, 0),
+            ("t3", "serviceTask", "Tulis ulang bagian TECH-STACK lalu commit README", 1, 4, 0),
+            ("e1", "endEvent", "README tidak berubah", 1, 4, 72),
+            ("t4", "serviceTask", "Ambil README profil, atau cadangan di data.js bila gagal", 2, 5, 0),
+            ("t5", "serviceTask", "Susun formasi 4-3-3 dan cadangan", 2, 6, 0),
+            ("t6", "userTask", "Pilih pemain untuk melihat perannya", 3, 7, 0),
+            ("e2", "endEvent", "Paham peran tiap teknologi", 3, 8, 0),
+        ],
+        "flows": [
+            ("s1", "t1", "", "h"),
+            ("t1", "t2", "", "h"),
+            ("t2", "g1", "", "h"),
+            ("g1", "t3", "Ya", "h"),
+            ("g1", "e1", "Tidak", "v"),
+            ("t3", "t4", "", "h"),
+            ("t4", "t5", "", "h"),
+            ("t5", "t6", "", "h"),
+            ("t6", "e2", "", "h"),
+        ],
+    },
 ]
 
 
