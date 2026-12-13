@@ -4,7 +4,8 @@ Panduan ini berisi semua urutan commit dan push untuk website portofolio di http
 
 | Bagian | Isi | Kapan dipakai |
 |---|---|---|
-| [A](#a-pembaruan-ke-v120) | Pembaruan ke v1.2.0 (proyek otomatis dari GitHub dan dokumentasi lengkap) | Sekarang |
+| [V2](#v2-pembaruan-ke-v200) | Pembaruan ke v2.0.0 (desain ulang, Starting XI, gaya baca) | **Sekarang** |
+| [A](#a-pembaruan-ke-v120) | Pembaruan ke v1.2.0 (proyek otomatis dari GitHub dan dokumentasi lengkap) | Sudah dilakukan, disimpan sebagai riwayat |
 | [B](#b-memperbarui-website-sehari-hari) | Memperbarui website sehari-hari | Setiap ada perubahan kecil berikutnya |
 | [C](#c-membuat-ulang-dari-nol) | Membuat ulang repository dari nol | Hanya jika repository terhapus atau ingin mulai ulang |
 | [D](#d-masalah-yang-sering-muncul) | Masalah yang sering muncul | Saat ada pesan galat |
@@ -21,6 +22,139 @@ Format pesan commit mengikuti [Conventional Commits](https://www.conventionalcom
 | `test` | Menambah atau mengubah test |
 | `docs` | Dokumentasi |
 | `chore` | Persiapan dan pengaturan proyek |
+
+---
+
+## V2. Pembaruan ke v2.0.0
+
+Versi 2 mengganti tampilan dan menambah Starting XI. Tech stack di website dibaca dari README profil GitHub, jadi **lakukan dulu pembaruan repository profil `muhamadivan1`** (zip `github-profile.zip` beserta panduannya) supaya README profil sudah punya penanda `TECH-STACK`. Kalau belum, website tetap jalan memakai cadangan di `data.js`.
+
+### V2.1 Berkas yang berubah
+
+| Status | Berkas |
+|---|---|
+| Baru | `assets/fonts/` (4 berkas), `assets/js/tech-stack.js`, `tests/fixtures/profile-readme.md`, `docs/bpmn/04-pembaruan-tech-stack.bpmn` dan `.png`, 10 tangkapan layar baru |
+| Diubah | `index.html`, `assets/css/style.css`, `assets/js/app.js`, `assets/js/data.js`, `assets/js/i18n.js`, `assets/img/favicon.svg`, `tests/run-tests.mjs`, `tools/build_bpmn.py`, `package.json`, `README.md`, `CHANGELOG.md`, `PANDUAN_GITHUB.md`, 8 berkas di `docs/` |
+| Dihapus | 6 tangkapan layar lama di `docs/screenshots/` |
+
+### V2.2 Siapkan folder
+
+1. Buka folder repository `muhamadivan1.github.io` di laptop, lalu tarik perubahan terbaru:
+
+    ```bash
+    git pull
+    ```
+
+2. Hapus folder `docs/screenshots` yang lama (isinya diganti seluruhnya).
+3. Ekstrak `portofolio-v2.zip`, lalu salin **isi** folder hasil ekstrak ke folder repository dan pilih **Replace** untuk semua berkas. Jangan menyalin folder `.git`.
+4. Pastikan test lulus:
+
+    ```bash
+    npm test
+    ```
+
+    Hasil yang benar: `Hasil: 33 lulus, 0 gagal`.
+
+5. Coba di browser: `python -m http.server 8000`, buka http://localhost:8000, lalu cek Starting XI dan tombol Umum atau Teknis.
+
+### V2.3 Sebelas commit bertahap
+
+**Commit 1. Font**
+
+```bash
+git add assets/fonts
+git commit -m "chore: tambah font Archivo dan Source Sans 3 (SIL OFL)"
+```
+
+**Commit 2. Modul Starting XI**
+
+```bash
+git add assets/js/tech-stack.js
+git commit -m "feat: modul tech-stack untuk membaca README profil dan menyusun Starting XI"
+```
+
+**Commit 3. Data**
+
+```bash
+git add assets/js/data.js
+git commit -m "feat: perbarui profil, proyek, publikasi, dan cadangan tech stack"
+```
+
+**Commit 4. Teks dua bahasa**
+
+```bash
+git add assets/js/i18n.js
+git commit -m "feat: teks antarmuka versi 2 dalam dua bahasa"
+```
+
+**Commit 5. Desain ulang halaman**
+
+```bash
+git add index.html assets/css/style.css assets/js/app.js assets/img/favicon.svg
+git commit -m "feat: desain ulang dengan Starting XI, papan skor GitHub, dan gaya baca"
+```
+
+**Commit 6. Test**
+
+```bash
+git add tests/run-tests.mjs tests/fixtures/profile-readme.md
+git commit -m "test: uji Starting XI dan kelengkapan data versi 2"
+```
+
+**Commit 7. BPMN baru**
+
+```bash
+git add tools/build_bpmn.py docs/bpmn
+git commit -m "docs: tambah BPMN pembaruan tech stack otomatis"
+```
+
+**Commit 8. Dokumen**
+
+```bash
+git add docs/PRD.md docs/ARCHITECTURE.md docs/UML.md docs/DATA_MODEL.md docs/API.md docs/TEST_PLAN.md docs/BPMN.md docs/PANDUAN_MENJALANKAN.md
+git commit -m "docs: perbarui PRD, arsitektur, UML, model data, API, dan rencana uji"
+```
+
+**Commit 9. Tangkapan layar** (`-A` ikut mencatat berkas lama yang dihapus)
+
+```bash
+git add -A docs/screenshots
+git commit -m "docs: ganti tangkapan layar dengan tampilan versi 2"
+```
+
+**Commit 10. README dan versi**
+
+```bash
+git add README.md CHANGELOG.md package.json
+git commit -m "docs: perbarui README dan changelog untuk rilis 2.0.0"
+```
+
+**Commit 11. Panduan ini**
+
+```bash
+git add PANDUAN_GITHUB.md
+git commit -m "docs: tambah panduan GitHub versi 2"
+```
+
+### V2.4 Periksa, push, dan tandai versi
+
+```bash
+git status        # harus: nothing to commit, working tree clean
+git push
+git tag -a v2.0.0 -m "Portofolio v2.0.0"
+git push origin v2.0.0
+```
+
+GitHub Pages memperbarui website dalam satu sampai dua menit. Buka website di **tab Incognito** supaya tidak terhalang cache 30 menit dari kunjungan sebelumnya.
+
+### V2.5 Yang perlu dicek setelah tayang
+
+| Cek | Yang diharapkan |
+|---|---|
+| Papan skor di hero | Angka repo, bahasa, bintang, dan empat push terakhir |
+| Starting XI | Keterangan di bawahnya berbunyi "dibaca otomatis dari README profil". Bila berbunyi "susunan terakhir yang tersimpan", README profil belum punya penanda TECH-STACK |
+| Ikon pemain | Logo tampil. IBM Granite memang tampil sebagai inisial karena ikonnya tidak ada di Simple Icons |
+| HP | Lapangan berdiri tegak, tidak ada gulir ke samping |
 
 ---
 
