@@ -8,6 +8,7 @@
  *   B. Kelengkapan teks dua bahasa di i18n.js
  *   C. Logika demo adapter (pemetaan, validasi, deduplikasi)
  *   D. Pengurutan proyek dari GitHub (memakai data tiruan di tests/fixtures)
+ *   E. Starting XI: membaca tech stack dari README profil dan menyusun formasi
  */
 
 import assert from "node:assert/strict";
@@ -18,6 +19,9 @@ const PORTFOLIO = require("../assets/js/data.js");
 const { UI_TEXT } = require("../assets/js/i18n.js");
 const Demo = require("../assets/js/adapter-demo.js");
 const Gh = require("../assets/js/github-projects.js");
+const TechStack = require("../assets/js/tech-stack.js");
+const fs = require("node:fs");
+const PROFILE_README = fs.readFileSync(new URL("./fixtures/profile-readme.md", import.meta.url), "utf8");
 const REPOS = require("./fixtures/github-repos.json");
 
 let passed = 0;
@@ -70,6 +74,8 @@ await test("setiap proyek lengkap dan id-nya unik", () => {
     for (const field of ["tagline", "problem", "solution", "role", "highlights"]) {
       assertBilingual(project[field], `${project.id}.${field}`);
     }
+    // Versi 2: setiap proyek kurasi wajib punya penjelasan untuk pembaca awam.
+    assertBilingual(project.plain, `${project.id}.plain`);
     for (const link of [project.repo, project.demo]) {
       assert.ok(link === "" || /^https:\/\//.test(link), `${project.id}: link harus kosong atau diawali https://`);
     }
@@ -224,6 +230,83 @@ await test("aktivitas terbaru diurutkan berdasarkan waktu push, tanpa fork", () 
   assert.equal(latest[0], "map-kuliah");
   assert.ok(!latest.includes("contoh-fork"));
   assert.equal(latest.length, 6);
+});
+
+await test("publikasi dan profil versi 2 lengkap", () => {
+  assert.ok(PORTFOLIO.publications.length >= 5);
+  for (const pub of PORTFOLIO.publications) {
+    assert.ok(pub.title && pub.venue && pub.year, pub.title);
+    assert.ok(["book", "article"].includes(pub.type), pub.title);
+    assert.ok(pub.url === "" || /^https:\/\//.test(pub.url), pub.title);
+  }
+  for (const field of ["role", "plain", "offPitch"]) assertBilingual(PORTFOLIO.profile[field], `profile.${field}`);
+  assert.match(PORTFOLIO.profile.profileReadme, /^https:\/\/raw\.githubusercontent\.com\//);
+});
+
+console.log("\nE. Starting XI dari README profil");
+
+const stack = TechStack.parseTechStack(PROFILE_README);
+const formation = TechStack.buildFormation(stack);
+
+await test("README profil terbaca per kategori dengan warna dan logo", () => {
+  const names = stack.categories.map((c) => c.name);
+  assert.ok(names.includes("Languages") && names.includes("AI tools"), names.join(", "));
+  const python = stack.categories[0].items.find((i) => i.name === "Python");
+  assert.deepEqual(python, { name: "Python", color: "3776AB", logo: "python", logoColor: "white" });
+});
+
+await test("formasi 4-3-3 terisi lengkap tanpa pemain ganda", () => {
+  assert.equal(formation.gk.name, "Git");
+  assert.equal(formation.def.length, 4);
+  assert.equal(formation.mid.length, 3);
+  assert.equal(formation.fwd.length, 3);
+  const onPitch = [formation.gk, ...formation.def, ...formation.mid, ...formation.fwd].map((p) => p.name);
+  assert.equal(new Set(onPitch).size, 11);
+  const onBench = formation.bench.flatMap((g) => g.items.map((i) => i.name));
+  assert.ok(onPitch.every((n) => !onBench.includes(n)), "pemain inti tidak boleh ada di cadangan");
+  assert.equal(onPitch.length + onBench.length, TechStack.countTech(stack));
+});
+
+await test("lini belakang berisi database dan test, lini tengah berisi bahasa pemrograman", () => {
+  assert.ok(formation.def.every((p) => ["database", "testing", "devops"].includes(p.role)));
+  assert.ok(formation.mid.every((p) => p.role === "language"));
+  assert.ok(!formation.fwd.some((p) => ["HTML5", "CSS3"].includes(p.name)), "markup tidak dimainkan di depan");
+});
+
+await test("teknologi baru (misalnya Rust) otomatis masuk dan diberi tanda baru", () => {
+  const withRust = PROFILE_README.replace(
+    "**Languages**<br>",
+    "**Languages**<br>\n![Rust](https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white)",
+  ).replace("<!-- TECH-STACK:END -->", "🆕 **Recently picked up:** Rust\n<!-- TECH-STACK:END -->");
+  const parsed = TechStack.parseTechStack(withRust);
+  assert.deepEqual(parsed.recent, ["Rust"]);
+  const f = TechStack.buildFormation(parsed);
+  const rust = [...f.mid, ...f.bench.flatMap((g) => g.items)].find((p) => p.name === "Rust");
+  assert.ok(rust && rust.isNew, "Rust harus muncul dengan isNew = true");
+});
+
+await test("README tanpa penanda tetap terbaca dari judul Tech stack", () => {
+  const legacy = "## Tech stack\n\n**Backend**<br>\n![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi)\n\n---\n\n## Lainnya";
+  const parsed = TechStack.parseTechStack(legacy);
+  assert.equal(TechStack.countTech(parsed), 1);
+});
+
+await test("README kosong atau gagal diambil tidak membuat error", () => {
+  assert.equal(TechStack.countTech(TechStack.parseTechStack("")), 0);
+  const f = TechStack.buildFormation({ categories: [] });
+  assert.equal(f.gk, null);
+  assert.equal(f.def.length + f.mid.length + f.fwd.length, 0);
+});
+
+await test("cadangan tech stack di data.js bisa dipakai saat offline", () => {
+  const f = TechStack.buildFormation(PORTFOLIO.techStackFallback);
+  assert.ok(f.gk && f.fwd.length === 3);
+});
+
+await test("inisial dipakai bila ikon gagal dimuat", () => {
+  assert.equal(TechStack.initials("FastAPI"), "FA");
+  assert.equal(TechStack.initials("scikit-learn"), "SL");
+  assert.equal(TechStack.initials("GitHub Actions"), "GA");
 });
 
 console.log(`\nHasil: ${passed} lulus, ${failed} gagal\n`);
