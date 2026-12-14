@@ -59,11 +59,28 @@ const PORTFOLIO = {
 
   /* ----------------------------------------------------------------------- */
   /* PROYEK                                                                  */
-  /* category: "backend" | "web" | "data" | "ai"                             */
-  /* status:   "done" | "active" | "prototype"                               */
-  /* repoName: nama repository GitHub. Jika cocok, link dan tanggal diambil  */
-  /*           otomatis dari GitHub dan repo itu tidak muncul dua kali.      */
-  /* boost:    bobot kurasi 0 sampai 40 untuk pengurutan (lihat ranking).    */
+  /*                                                                         */
+  /* Urutan di daftar ini TIDAK menentukan urutan tampil. Urutan tampil      */
+  /* diatur oleh ranking.pinned (proyek yang di-pin) lalu skor relevansi.    */
+  /*                                                                         */
+  /* category (kategori untuk tombol filter):                                */
+  /*   "backend" = Backend dan API                                           */
+  /*   "energy"  = Sistem kelistrikan (distribusi listrik, gardu, gangguan)  */
+  /*   "ai"      = AI dan AIOps                                              */
+  /*   "data"    = Data dan analitik                                         */
+  /*   "app"     = Aplikasi web dan mobile                                   */
+  /*                                                                         */
+  /* status (label di kartu dan tombol filter status):                       */
+  /*   "done"      = Selesai, fitur utama lengkap dan teruji                 */
+  /*   "active"    = Dikembangkan, masih dipakai dan terus ditambah fitur    */
+  /*   "prototype" = Prototipe, bukti konsep yang belum lengkap              */
+  /*   "learning"  = Proyek belajar, dibuat untuk mendalami teknologi        */
+  /*   "archived"  = Diarsipkan, tidak dirawat lagi                          */
+  /*                                                                         */
+  /* repoName: nama repository GitHub. Jika cocok, link, bahasa, dan tanggal */
+  /*           push diambil otomatis dari GitHub dan repo itu tidak muncul   */
+  /*           dua kali.                                                     */
+  /* boost:    bobot kurasi 0 sampai 40 untuk proyek yang TIDAK di-pin.      */
   /*                                                                         */
   /* Repository GitHub yang TIDAK ada di daftar ini tetap muncul otomatis    */
   /* di bagian Proyek, selama punya deskripsi dan tidak dikecualikan.        */
@@ -120,7 +137,7 @@ const PORTFOLIO = {
       name: "Pantau Distribusi",
       repoName: "pantau-distribusi",
       boost: 36,
-      category: "backend",
+      category: "energy",
       status: "done",
       year: "2026",
       tagline: {
@@ -158,15 +175,15 @@ const PORTFOLIO = {
         ],
       },
       stack: ["Python", "FastAPI", "SQLAlchemy", "React", "Vite", "Recharts", "pytest", "Render"],
-      repo: "",
+      repo: "https://github.com/muhamadivan1/pantau-distribusi",
       demo: "",
     },
     {
       id: "gerbang-telemetri",
       name: "Gerbang Telemetri",
-      repoName: "gerbang-telemetri",
-      boost: 32,
-      category: "backend",
+      repoName: "", // belum ada di GitHub. Isi "gerbang-telemetri" setelah repo-nya di-push
+      boost: 22, // lebih rendah dari proyek yang sudah ada di GitHub
+      category: "energy",
       status: "done",
       year: "2026",
       tagline: {
@@ -212,7 +229,7 @@ const PORTFOLIO = {
       name: "Kasir Toko Mahyu",
       repoName: "kasir-toko-mahyu", // nama repository di GitHub ("" jika belum ada)
       boost: 30, // bobot kurasi 0 sampai 40, makin besar makin ke atas
-      category: "web",
+      category: "app",
       status: "active",
       year: "2026",
       tagline: {
@@ -250,15 +267,15 @@ const PORTFOLIO = {
         ],
       },
       stack: ["JavaScript", "IndexedDB", "PWA", "Service Worker", "JsBarcode", "SheetJS", "Python (build)"],
-      repo: "", // isi setelah di-push, contoh: "https://github.com/muhamadivan1/kasir-toko-mahyu"
+      repo: "https://github.com/muhamadivan1/kasir-toko-mahyu",
       demo: "",
     },
     {
       id: "lifetrack",
       name: "LifeTrack",
-      repoName: "lifetrack", // nama repository di GitHub ("" jika belum ada)
+      repoName: "", // belum ada di GitHub. Isi "lifetrack" setelah repo-nya di-push
       boost: 15, // bobot kurasi 0 sampai 40, makin besar makin ke atas
-      category: "web",
+      category: "app",
       status: "done",
       year: "2026",
       tagline: {
@@ -304,7 +321,7 @@ const PORTFOLIO = {
       name: "Rekap Lamaran",
       repoName: "rekap-lamaran", // nama repository di GitHub ("" jika belum ada)
       boost: 15, // bobot kurasi 0 sampai 40, makin besar makin ke atas
-      category: "web",
+      category: "app",
       status: "done",
       year: "2026",
       tagline: {
@@ -342,8 +359,8 @@ const PORTFOLIO = {
         ],
       },
       stack: ["JavaScript", "HTML", "CSS", "SheetJS", "localStorage", "GitHub Pages"],
-      repo: "", // isi setelah di-push, contoh: "https://github.com/muhamadivan1/rekap-lamaran"
-      demo: "", // contoh: "https://muhamadivan1.github.io/rekap-lamaran/"
+      repo: "https://github.com/muhamadivan1/rekap-lamaran",
+      demo: "https://muhamadivan1.github.io/rekap-lamaran/",
     },
     {
       id: "review-data-santunan",
@@ -394,7 +411,7 @@ const PORTFOLIO = {
       name: "Sistem Pesanan Penggilingan Padi",
       repoName: "", // nama repository di GitHub ("" jika belum ada)
       boost: 10, // bobot kurasi 0 sampai 40, makin besar makin ke atas
-      category: "web",
+      category: "app",
       status: "prototype",
       year: "2026",
       tagline: {
@@ -431,6 +448,407 @@ const PORTFOLIO = {
       },
       stack: ["JavaScript", "HTML", "CSS"],
       repo: "",
+      demo: "",
+    },
+    /* ------------------------------------------------------------------- */
+    /* Proyek di bawah ini ditambahkan di v2.1 dari repository GitHub.      */
+    /* Semua angka (jumlah test, jumlah soal, dan sebagainya) diambil dari  */
+    /* README dan kode di repository masing-masing per 14 Desember 2026.    */
+    /* ------------------------------------------------------------------- */
+    {
+      id: "aiops-telemetry-sentinel",
+      name: "AIOps Telemetry Sentinel",
+      repoName: "huawei-aiops-telemetry-sentinel",
+      boost: 26,
+      category: "ai",
+      status: "prototype",
+      year: "2026",
+      tagline: {
+        id: "Normalisasi telemetri router, cloud, dan 5G RAN dengan deteksi anomali hibrida",
+        en: "Router, cloud and 5G RAN telemetry normalization with hybrid anomaly detection",
+      },
+      plain: {
+        id: "Data kesehatan jaringan dari tiga jenis perangkat dirapikan ke satu format, lalu sistem menandai mana yang bermasalah dan menyiapkan pesan untuk tim yang menangani.",
+        en: "Health data from three kinds of network equipment is tidied into one format, then the system flags what is wrong and prepares a message for the team that fixes it.",
+      },
+      problem: {
+        id: "Log router inti, server cloud, dan sel 5G punya format berbeda. Machine learning murni bisa melewatkan pelanggaran SLA yang tiba-tiba, sedangkan ambang statis saja melewatkan penyimpangan halus di banyak metrik.",
+        en: "Logs from core routers, cloud servers and 5G cells use different formats. Pure machine learning can miss sudden SLA breaches, while static thresholds alone miss subtle drift across several metrics.",
+      },
+      solution: {
+        id: "Normalizer mengubah ketiga sumber ke Canonical Data Model. Detektor menggabungkan Isolation Forest (scikit-learn) dengan aturan batas SLA, lalu setiap insiden dikirim sebagai payload webhook JSON yang siap dipakai alur kerja low-code.",
+        en: "A normalizer converts all three sources into a Canonical Data Model. The detector combines Isolation Forest (scikit-learn) with SLA guardrail rules, and every incident is emitted as a JSON webhook payload ready for low-code workflows.",
+      },
+      role: {
+        id: "Perancang dan pengembang tunggal. Prototipe dengan data contoh, bukan sistem produksi.",
+        en: "Sole designer and developer. A prototype on sample data, not a production system.",
+      },
+      highlights: {
+        id: [
+          "Pola adapter dan canonical model yang sama dengan tesis, dipakai di domain jaringan",
+          "Data contoh 18 rekaman, 3 di antaranya anomali yang sengaja disisipkan",
+          "7 test otomatis untuk normalisasi, deteksi, dan payload webhook",
+        ],
+        en: [
+          "The same adapter and canonical model pattern as my thesis, applied to networks",
+          "Sample data of 18 records, 3 of them deliberately injected anomalies",
+          "7 automated tests for normalization, detection and webhook payloads",
+        ],
+      },
+      stack: ["Python", "scikit-learn", "Isolation Forest", "pytest"],
+      repo: "https://github.com/muhamadivan1/huawei-aiops-telemetry-sentinel",
+      demo: "",
+    },
+    {
+      id: "aiops-lab",
+      name: "AIOps Lab",
+      repoName: "aiops-lab",
+      boost: 24,
+      category: "ai",
+      status: "learning",
+      year: "2026",
+      tagline: {
+        id: "Pipeline AIOps yang bisa dijelaskan: normalisasi, deteksi, korelasi alarm, dan akar masalah",
+        en: "Explainable AIOps pipeline: normalize, detect, correlate alarms and find the root cause",
+      },
+      plain: {
+        id: "Saat jaringan bermasalah, ratusan alarm berbunyi bersamaan. Proyek ini merangkumnya menjadi beberapa kejadian saja dan menunjuk perangkat yang paling mungkin jadi biang masalahnya.",
+        en: "When a network has trouble, hundreds of alarms fire at once. This project boils them down to a few incidents and points at the device most likely to be the cause.",
+      },
+      problem: {
+        id: "Tim operasi jaringan kebanjiran alarm dari banyak vendor dengan format berbeda, sehingga sulit melihat insiden mana yang sebenarnya terjadi dan dari mana asalnya.",
+        en: "Network operations teams are flooded with alarms from many vendors in different formats, which makes it hard to see which incidents are really happening and where they start.",
+      },
+      solution: {
+        id: "Data simulasi 9 perangkat dari tiga vendor dinormalisasi lewat adapter, anomali dideteksi dengan z-score bergulir 30 menit, lalu alarm di cabang topologi yang sama digabung menjadi satu insiden dengan perangkat paling hulu sebagai akar masalah.",
+        en: "Simulated data from 9 devices and three vendors is normalized through adapters, anomalies are detected with a rolling 30-minute z-score, and alarms on the same topology branch are merged into one incident with the most upstream device as the root cause.",
+      },
+      role: {
+        id: "Proyek belajar pribadi untuk memahami alur AIOps dari ujung ke ujung. Semua data sintetis.",
+        en: "Personal learning project to understand the AIOps workflow end to end. All data is synthetic.",
+      },
+      highlights: {
+        id: [
+          "500 alarm mentah dirangkum menjadi 3 insiden (kompresi 99,4%)",
+          "Z-score mencapai presisi 99% dan recall 100% terhadap gangguan yang disisipkan",
+          "Dibandingkan dengan Isolation Forest sebagai pembanding, plus versi browser interaktif",
+        ],
+        en: [
+          "500 raw alarms condensed into 3 incidents (99.4% compression)",
+          "The z-score reached 99% precision and 100% recall on the injected faults",
+          "Compared against Isolation Forest as a baseline, plus an interactive browser version",
+        ],
+      },
+      stack: ["Python", "JavaScript", "z-score", "unittest"],
+      repo: "https://github.com/muhamadivan1/aiops-lab",
+      demo: "",
+    },
+    {
+      id: "desa-digital-api",
+      name: "Desa Digital API",
+      repoName: "Desa-Digital-API",
+      boost: 12,
+      category: "backend",
+      status: "learning",
+      year: "2025",
+      tagline: {
+        id: "REST API layanan desa digital: data warga, bantuan sosial, acara, dan pembangunan",
+        en: "Village digital services REST API: residents, social assistance, events and development",
+      },
+      plain: {
+        id: "Mesin di balik aplikasi desa: menyimpan data kepala keluarga dan anggotanya, penerima bantuan sosial, acara desa, dan proyek pembangunan, lalu menyajikannya ke aplikasi lain.",
+        en: "The engine behind a village app: it stores households and their members, social assistance recipients, village events and development projects, then serves them to other apps.",
+      },
+      problem: {
+        id: "Data kependudukan, bantuan sosial, dan kegiatan desa biasanya tersebar di buku dan berkas terpisah, sehingga sulit diakses aplikasi warga maupun perangkat desa.",
+        en: "Population, social assistance and village activity data usually sit in separate books and files, which makes them hard to reach for resident and staff apps.",
+      },
+      solution: {
+        id: "Backend Laravel 11 dengan autentikasi Laravel Sanctum, endpoint resource dan versi berhalaman untuk setiap data, pola repository, dan pembayaran pendaftaran acara lewat Midtrans.",
+        en: "A Laravel 11 backend with Laravel Sanctum authentication, resource and paginated endpoints for every entity, a repository pattern, and event registration payments through Midtrans.",
+      },
+      role: {
+        id: "Pengembang backend. Proyek belajar untuk mendalami REST API Laravel.",
+        en: "Backend developer. A learning project to go deeper into Laravel REST APIs.",
+      },
+      highlights: {
+        id: [
+          "Data kepala keluarga, anggota keluarga, bantuan sosial dan penerimanya, acara dan pesertanya, pembangunan dan pelamarnya",
+          "Semua endpoint dilindungi token Sanctum",
+          "Integrasi pembayaran Midtrans untuk peserta acara",
+        ],
+        en: [
+          "Households, family members, social assistance and recipients, events and participants, development projects and applicants",
+          "Every endpoint is protected by a Sanctum token",
+          "Midtrans payment integration for event participants",
+        ],
+      },
+      stack: ["PHP", "Laravel 11", "Sanctum", "Midtrans", "MySQL"],
+      repo: "https://github.com/muhamadivan1/Desa-Digital-API",
+      demo: "",
+    },
+    {
+      id: "posko-gangguan",
+      name: "Posko Gangguan",
+      repoName: "posko-gangguan",
+      boost: 34,
+      category: "energy",
+      status: "done",
+      year: "2026",
+      tagline: {
+        id: "Backend Go untuk tiket gangguan listrik, penugasan regu terdekat, dan pemantauan SLA",
+        en: "Go backend for power outage tickets, nearest-crew dispatch and SLA monitoring",
+      },
+      plain: {
+        id: "Saat listrik padam dan laporan berdatangan, aplikasi ini membantu posko memilih laporan paling mendesak, mengirim regu terdekat yang sedang kosong, dan mengingatkan tiket yang hampir lewat batas waktu.",
+        en: "When the power goes out and reports pour in, this app helps the dispatch post pick the most urgent report, send the nearest free crew and warn about tickets close to their deadline.",
+      },
+      problem: {
+        id: "Koordinator posko harus cepat menjawab tiga pertanyaan: laporan mana yang paling mendesak, regu mana yang paling dekat dan sedang kosong, dan tiket mana yang mendekati batas waktu.",
+        en: "A dispatch coordinator must quickly answer three questions: which report is most urgent, which crew is nearest and free, and which ticket is close to its deadline.",
+      },
+      solution: {
+        id: "Backend Go hanya dengan pustaka standar. Tiket mengikuti mesin status yang menolak lompatan status, regu terdekat dihitung dengan rumus haversine, pengawas SLA berjalan sebagai goroutine, dan perubahan dikirim langsung ke browser lewat Server-Sent Events.",
+        en: "A Go backend using only the standard library. Tickets follow a state machine that rejects invalid jumps, the nearest crew is found with the haversine formula, an SLA watcher runs as a goroutine, and changes stream to the browser through Server-Sent Events.",
+      },
+      role: {
+        id: "Perancang dan pengembang tunggal. Data fiktif dan target SLA adalah asumsi demo, tidak berafiliasi dengan perusahaan mana pun.",
+        en: "Sole designer and developer. Fictional data and demo SLA targets, not affiliated with any company.",
+      },
+      highlights: {
+        id: [
+          "Satu regu tidak bisa ditugaskan ke dua tiket sekaligus, dibuktikan test dengan 100 goroutine",
+          "39 fungsi test Go, dijalankan dengan race detector",
+          "Satu berkas binary: UI dengan peta Leaflet tertanam lewat go:embed",
+        ],
+        en: [
+          "A crew cannot be assigned to two tickets at once, proven by a test with 100 goroutines",
+          "39 Go test functions, run with the race detector",
+          "A single binary: the UI with a Leaflet map is embedded through go:embed",
+        ],
+      },
+      stack: ["Go", "Server-Sent Events", "Leaflet", "Docker", "GitHub Actions"],
+      repo: "https://github.com/muhamadivan1/posko-gangguan",
+      demo: "",
+    },
+    {
+      id: "izin-kerja",
+      name: "Izin Kerja & Pemadaman Terencana",
+      repoName: "izin-kerja",
+      boost: 33,
+      category: "energy",
+      status: "done",
+      year: "2026",
+      tagline: {
+        id: "Go dan React untuk izin kerja jaringan 20 kV: persetujuan berjenjang, cek bentrok jadwal, checklist K3",
+        en: "Go and React for 20 kV work permits: tiered approval, schedule clash checks, safety checklists",
+      },
+      plain: {
+        id: "Sebelum listrik sengaja dipadamkan untuk perbaikan, banyak orang harus setuju dan semua langkah keselamatan harus beres. Aplikasi ini mengatur urutannya dan mencegah dua pekerjaan dijadwalkan di jalur yang sama.",
+        en: "Before power is switched off on purpose for maintenance, several people must approve and every safety step must be done. This app keeps that order and stops two jobs from being booked on the same line.",
+      },
+      problem: {
+        id: "Pemadaman terencana melibatkan perencana, supervisor, petugas K3, manajer, dan pengawas lapangan. Tanpa sistem, jadwal bisa bertumpuk, izin disetujui orang yang tidak berwenang, dan pekerjaan dimulai sebelum pengamanan lengkap.",
+        en: "Planned outages involve planners, supervisors, safety officers, managers and field supervisors. Without a system, schedules overlap, permits get approved by the wrong people and work starts before safety is in place.",
+      },
+      solution: {
+        id: "Backend Go (pustaka standar) dengan persetujuan berjenjang SPV, K3, lalu manajer bila dampaknya besar, deteksi tumpang tindih jadwal per penyulang, checklist K3 sebelum dan sesudah pekerjaan, serta frontend React untuk dasbor dan kalender mingguan.",
+        en: "A Go backend (standard library) with tiered approval from supervisor to safety to manager when the impact is large, per-feeder schedule overlap detection, safety checklists before and after the job, and a React frontend for the dashboard and weekly calendar.",
+      },
+      role: {
+        id: "Perancang dan pengembang tunggal. Data dan aturan adalah asumsi demo, tidak berafiliasi dengan perusahaan mana pun.",
+        en: "Sole designer and developer. Data and rules are demo assumptions, not affiliated with any company.",
+      },
+      highlights: {
+        id: [
+          "Bentrok dengan izin yang sudah disetujui ditolak dengan HTTP 409 beserta daftar izin yang bentrok",
+          "Pemohon tidak bisa menyetujui izinnya sendiri, peran diperiksa di backend",
+          "38 fungsi test Go dan CI terpisah untuk backend dan frontend",
+        ],
+        en: [
+          "A clash with an approved permit is rejected with HTTP 409 and the list of clashing permits",
+          "Requesters cannot approve their own permit, roles are checked on the backend",
+          "38 Go test functions and separate CI for backend and frontend",
+        ],
+      },
+      stack: ["Go", "React 19", "Vite", "Vitest", "Docker"],
+      repo: "https://github.com/muhamadivan1/izin-kerja",
+      demo: "",
+    },
+    {
+      id: "rutin",
+      name: "Rutin",
+      repoName: "rutin",
+      boost: 28,
+      category: "backend",
+      status: "active",
+      year: "2026",
+      tagline: {
+        id: "Habit tracker dengan streak dan heatmap setahun, dibangun dengan Rust, Axum, SQLx, dan HTMX",
+        en: "Habit tracker with streaks and a yearly heatmap, built with Rust, Axum, SQLx and HTMX",
+      },
+      plain: {
+        id: "Aplikasi untuk membiasakan hal baik: centang kebiasaan setiap hari dengan satu klik, lihat streak bertambah, dan lihat riwayat setahun dalam bentuk kotak-kotak berwarna.",
+        en: "An app for building good habits: tick a habit each day with one click, watch the streak grow and see a year of history as coloured squares.",
+      },
+      problem: {
+        id: "Banyak habit tracker memutus streak di hari yang memang tidak dijadwalkan atau memakai zona waktu yang salah, sehingga terasa tidak adil dan membuat orang berhenti memakainya.",
+        en: "Many habit trackers break a streak on days that were never scheduled or use the wrong time zone, which feels unfair and makes people quit.",
+      },
+      solution: {
+        id: "Server Rust dengan Axum dan SQLite (SQLx), template Askama yang dicek saat compile, dan HTMX untuk check-in tanpa reload. Streak menghormati jadwal per hari dan zona waktu Asia/Jakarta, lengkap dengan REST API ber-token dan dokumen OpenAPI.",
+        en: "A Rust server with Axum and SQLite (SQLx), compile-time checked Askama templates and HTMX for check-ins without reloads. Streaks respect per-day schedules and the Asia/Jakarta time zone, with a token-based REST API and OpenAPI docs.",
+      },
+      role: {
+        id: "Perancang dan pengembang tunggal. Demo online sedang disiapkan.",
+        en: "Sole designer and developer. The online demo is being prepared.",
+      },
+      highlights: {
+        id: [
+          "Password di-hash argon2, sesi di database dengan cookie HttpOnly",
+          "Lebih dari 200 test otomatis, termasuk test keamanan dan alur pengguna",
+          "Tetap berfungsi tanpa JavaScript (progressive enhancement)",
+        ],
+        en: [
+          "Passwords hashed with argon2, sessions stored in the database with HttpOnly cookies",
+          "More than 200 automated tests, including security and user journey tests",
+          "Still works without JavaScript (progressive enhancement)",
+        ],
+      },
+      stack: ["Rust", "Axum", "SQLx", "SQLite", "HTMX", "OpenAPI"],
+      repo: "https://github.com/muhamadivan1/rutin",
+      demo: "",
+    },
+    {
+      id: "latihan-skd-cpns",
+      name: "Latihan SKD CPNS",
+      repoName: "latihan-skd-cpns",
+      boost: 18,
+      category: "app",
+      status: "active",
+      year: "2026",
+      tagline: {
+        id: "Aplikasi web persiapan SKD CPNS 2026 yang tetap jalan tanpa internet",
+        en: "Offline-capable web app for the 2026 CPNS civil service basic exam (SKD)",
+      },
+      plain: {
+        id: "Tempat belajar untuk tes CPNS: ringkasan materi, ratusan soal latihan dengan pembahasan, dan simulasi ujian dengan waktu seperti aslinya. Bisa dibuka di HP walau sedang tidak ada sinyal.",
+        en: "A study place for the civil service exam: material summaries, hundreds of practice questions with explanations and timed mock exams. Works on a phone even without signal.",
+      },
+      problem: {
+        id: "Bahan belajar SKD tersebar di banyak tempat, dan latihan yang ada jarang mencatat soal yang salah atau soal yang dikerjakan terlalu lama.",
+        en: "SKD study material is scattered, and most practice tools do not track wrong answers or questions that took too long.",
+      },
+      solution: {
+        id: "Aplikasi web statis (PWA) dengan service worker. Berisi materi, latihan per topik, try out berwaktu, pengulangan soal salah, kalkulator nilai, dan salinan data formasi.",
+        en: "A static web app (PWA) with a service worker. It holds study material, topic practice, timed mock exams, wrong-answer repetition, a score calculator and a copy of the job formation data.",
+      },
+      role: {
+        id: "Perancang dan pengembang. Dipakai sendiri untuk persiapan seleksi. Soal disusun baru mengikuti kisi-kisi, bukan soal asli.",
+        en: "Designer and developer, used for my own preparation. Questions are newly written from the official outline, not real exam items.",
+      },
+      highlights: {
+        id: [
+          "26 bab materi TWK, TIU, dan TKP serta 201 soal dengan pembahasan",
+          "3 paket try out 110 soal 100 menit dengan detektor soal lambat",
+          "Soal salah diulang sampai benar dua kali berturut-turut",
+        ],
+        en: [
+          "26 chapters of TWK, TIU and TKP material plus 201 questions with explanations",
+          "3 mock exams of 110 questions in 100 minutes with a slow-question detector",
+          "Wrong answers repeat until answered right twice in a row",
+        ],
+      },
+      stack: ["JavaScript", "HTML", "CSS", "PWA", "Service Worker"],
+      repo: "https://github.com/muhamadivan1/latihan-skd-cpns",
+      demo: "https://muhamadivan1.github.io/latihan-skd-cpns/",
+    },
+    {
+      id: "cpns-app",
+      name: "CPNS 2026 (Web dan HP)",
+      repoName: "cpns-app",
+      boost: 14,
+      category: "app",
+      status: "active",
+      year: "2026",
+      tagline: {
+        id: "Pencarian formasi, latihan, dan try out CPNS dalam versi web dan aplikasi Expo",
+        en: "CPNS job search, practice and mock exams as a web app and an Expo mobile app",
+      },
+      plain: {
+        id: "Satu aplikasi untuk mencari lowongan CPNS yang cocok dengan jurusan, melihat persaingan per instansi, berlatih soal, dan mengecek berkas, tersedia di browser dan di HP.",
+        en: "One app to find civil service openings that match your degree, see the competition per agency, practise questions and check documents, in the browser and on the phone.",
+      },
+      problem: {
+        id: "Informasi formasi, jumlah pelamar, gaji, dan jadwal seleksi tersebar di banyak pengumuman, sehingga sulit membandingkan peluang antar instansi.",
+        en: "Job formations, applicant counts, salaries and selection schedules are spread across many announcements, which makes comparing agencies hard.",
+      },
+      solution: {
+        id: "Monorepo berisi aplikasi web statis, aplikasi Expo untuk HP dengan fitur yang sama, skrip pengolah data, dan salinan mentah Daftar Formasi SSCASN.",
+        en: "A monorepo with a static web app, an Expo mobile app with the same features, data processing scripts and a raw snapshot of the SSCASN formation list.",
+      },
+      role: {
+        id: "Perancang dan pengembang. Data formasi adalah salinan bertanggal, wajib dicek ulang ke situs resmi.",
+        en: "Designer and developer. Formation data is a dated snapshot that must be rechecked on the official site.",
+      },
+      highlights: {
+        id: [
+          "Fitur web dan HP sama: formasi, instansi dan rasio, latihan, try out, gaji, jadwal, berkas",
+          "Aplikasi HP bisa dicoba lewat Expo Go dengan memindai QR",
+          "Alur pembaruan data formasi terdokumentasi di README",
+        ],
+        en: [
+          "Web and mobile share features: formations, agencies and ratios, practice, mock exams, salary, schedule, documents",
+          "The mobile app can be tried with Expo Go by scanning a QR code",
+          "The formation data update flow is documented in the README",
+        ],
+      },
+      stack: ["JavaScript", "React Native", "Expo", "Node.js"],
+      repo: "https://github.com/muhamadivan1/cpns-app",
+      demo: "",
+    },
+    {
+      id: "map-kuliah",
+      name: "Map Kuliah",
+      repoName: "map-kuliah",
+      boost: 12,
+      category: "app",
+      status: "done",
+      year: "2026",
+      tagline: {
+        id: "Penyimpan berkas kuliah per mata kuliah dengan fitur belajar berbantuan AI",
+        en: "Course file organizer per subject with AI-assisted study features",
+      },
+      plain: {
+        id: "Map digital untuk semua berkas kuliah. Setelah materi diunggah, aplikasi bisa menjelaskan isinya, membuat soal latihan, dan membuat kartu hafalan dari berkas itu.",
+        en: "A digital folder for all course files. Once material is uploaded, the app can explain it, create practice questions and make flashcards from it.",
+      },
+      problem: {
+        id: "Materi, quiz, tugas, UTS, dan UAS tersebar di banyak tempat, dan belajar ulang dari berkas yang banyak itu memakan waktu.",
+        en: "Slides, quizzes, assignments and exams are scattered, and studying from that many files takes a lot of time.",
+      },
+      solution: {
+        id: "Aplikasi satu berkas HTML tanpa framework. Teks PDF, PPTX, dan DOCX diambil di browser dengan pdf.js dan JSZip, lalu dikirim sebagai sumber untuk tanya jawab, quiz pilihan ganda, dan kartu hafalan.",
+        en: "A single-file HTML app with no framework. Text from PDF, PPTX and DOCX files is extracted in the browser with pdf.js and JSZip, then used as the source for Q&A, multiple-choice quizzes and flashcards.",
+      },
+      role: {
+        id: "Perancang dan pengembang. Berjalan sebagai Claude Artifact karena memakai penyimpanan dan AI dari runtime Claude.",
+        en: "Designer and developer. Runs as a Claude Artifact because it uses Claude's runtime storage and AI.",
+      },
+      highlights: {
+        id: [
+          "Map per mata kuliah dengan kode kelas, dosen, dan jumlah berkas per jenis",
+          "Quiz otomatis dengan jumlah, tingkat kesulitan, dan topik yang bisa diatur, plus riwayat nilai",
+          "Mode terang dan gelap mengikuti perangkat",
+        ],
+        en: [
+          "Folders per subject with class code, lecturer and file counts per type",
+          "Automatic quizzes with adjustable count, difficulty and topic, plus a score history",
+          "Light and dark mode follow the device",
+        ],
+      },
+      stack: ["JavaScript", "HTML", "pdf.js", "JSZip", "Claude Artifact"],
+      repo: "https://github.com/muhamadivan1/map-kuliah",
       demo: "",
     },
   ],
@@ -528,8 +946,23 @@ const PORTFOLIO = {
   /* melihat tabel skor dan alasannya.                                       */
   /* ----------------------------------------------------------------------- */
   ranking: {
+    // Proyek yang DISEMATKAN, ditulis PERSIS seperti urutan pin di halaman
+    // profil GitHub (github.com/muhamadivan1, bagian "Pinned").
+    // Isi dengan nama repository, atau id proyek di atas untuk proyek tanpa repo.
+    // Proyek di daftar ini selalu tampil paling atas dengan label "Disematkan".
+    // Cara mengubah: di GitHub klik "Customize your pins", lalu samakan daftar ini.
+    pinned: [
+      "flowbeat-tesis",
+      "pantau-distribusi",
+      "huawei-aiops-telemetry-sentinel",
+      "aiops-lab",
+      "Desa-Digital-API",
+      "kasir-toko-mahyu",
+    ],
+
     // Repository yang tidak pernah tampil di bagian Proyek.
-    exclude: ["muhamadivan1.github.io", "devlearn"],
+    // "muhamadivan1" adalah repo README profil, bukan proyek.
+    exclude: ["muhamadivan1.github.io", "muhamadivan1", "devlearn"],
 
     // Topik GitHub sebagai tombol kendali (pasang di halaman repo > About > Topics).
     portfolioTopic: "portfolio", // menambah skor
@@ -554,6 +987,10 @@ const PORTFOLIO = {
       {
         weight: 5, // data
         keywords: ["data", "sql", "mysql", "postgresql", "sqlite", "analytics", "analysis", "analisis", "dashboard", "pandas", "etl", "pipeline", "reconciliation", "rekonsiliasi"],
+      },
+      {
+        weight: 5, // sistem kelistrikan dan telemetri (bidang yang sedang saya incar)
+        keywords: ["listrik", "penyulang", "gardu", "scada", "modbus", "telemetri", "telemetry", "gangguan", "pemadaman", "energi", "energy", "saidi"],
       },
       {
         weight: 4, // AI dan machine learning
@@ -582,14 +1019,18 @@ const PORTFOLIO = {
       { days: 365, points: 2 },
     ],
 
-    // Kategori untuk repo otomatis. Aturan pertama yang cocok dipakai.
+    // Kategori untuk repo otomatis (yang tidak ada di daftar projects).
+    // Aturan dicek dari atas, aturan pertama yang cocok dipakai, jadi urutannya
+    // penting: "energy" dicek paling awal karena proyek kelistrikan juga sering
+    // memuat kata "data" atau "api".
     // Paksa kategori lewat topik GitHub, misalnya "category-data".
     categoryRules: [
+      { category: "energy", keywords: ["listrik", "penyulang", "gardu", "pln", "scada", "modbus", "gangguan", "pemadaman", "kv", "saidi", "saifi"] },
       { category: "ai", keywords: ["ai", "ml", "machine", "llm", "rag", "aiops", "anomaly", "nlp"] },
-      { category: "data", keywords: ["data", "sql", "analytics", "analysis", "analisis", "dashboard", "pandas", "etl"] },
-      { category: "backend", keywords: ["api", "backend", "laravel", "flask", "fastapi", "middleware"] },
+      { category: "backend", keywords: ["api", "backend", "laravel", "flask", "fastapi", "axum", "middleware"] },
+      { category: "data", keywords: ["data", "sql", "analytics", "analysis", "analisis", "pandas", "etl"] },
     ],
-    defaultCategory: "web",
+    defaultCategory: "app", // selain di atas dianggap aplikasi web atau mobile
   },
 
   /* ----------------------------------------------------------------------- */
@@ -718,42 +1159,65 @@ const PORTFOLIO = {
   ],
 
   /* ----------------------------------------------------------------------- */
-  /* PUBLIKASI (sesuai CV). url boleh "" bila belum ada tautan.              */
+  /* PUBLIKASI                                                               */
+  /*                                                                         */
+  /* Setiap publikasi punya kolom:                                           */
+  /*   year  : tahun terbit                                                  */
+  /*   type  : "article" (jurnal atau prosiding) atau "book" (buku)          */
+  /*   title : judul asli, jangan diterjemahkan                              */
+  /*   venue : nama jurnal, konferensi, atau penerbit                        */
+  /*   doi   : nomor DOI TANPA "https://doi.org/" ("" bila tidak ada).       */
+  /*           Tautan DOI dibuat otomatis oleh app.js dari kolom ini.        */
+  /*   isbn  : nomor ISBN untuk buku ("" bila tidak ada). Buku biasanya      */
+  /*           tidak punya DOI, jadi ISBN yang dipakai sebagai identitas.    */
+  /*   url   : tautan lain bila tidak ada DOI, misalnya halaman penerbit.    */
+  /*                                                                         */
+  /* Semua DOI dan ISBN di bawah sudah dicek ulang pada 14 Desember 2026.   */
   /* ----------------------------------------------------------------------- */
   publications: [
     {
       year: "2025",
       type: "book",
-      title: "ChatGPT dan Etika dalam Kecerdasan Buatan",
-      venue: "Yayasan Kita Menulis (penulis bersama)",
-      url: "",
+      title: "Fundamental Kecerdasan Buatan: Dari Generatif AI ke Sistem Agentik",
+      venue: "Yayasan Kita Menulis, Maret 2025 (penulis bersama)",
+      doi: "",
+      isbn: "978-623-113-792-0",
+      url: "https://kitamenulis.id/2025/03/25/fundamental-kecerdasan-buatan-dari-generatif-ai-ke-sistem-agentik/",
     },
     {
       year: "2025",
       type: "book",
-      title: "Fundamental Kecerdasan Buatan: Dari Generatif AI ke Sistem Agentik",
-      venue: "Penulis bersama",
-      url: "",
+      title: "ChatGPT dan Etika dalam Kecerdasan Buatan",
+      venue: "Yayasan Kita Menulis, April 2025 (penulis bersama)",
+      doi: "",
+      isbn: "978-623-113-806-4",
+      url: "https://kitamenulis.id/2025/04/11/chatgpt-dan-etika-dalam-kecerdasan-buatan%E2%81%A0/",
     },
     {
       year: "2025",
       type: "article",
       title: "Internet of Things for Urban Infrastructure: Applications, Challenges, and Future Directions. A Review",
       venue: "AQILA Journal, 2(2), 71-84",
-      url: "https://doi.org/10.62123/aqila.v2i2.102",
+      doi: "10.62123/aqila.v2i2.102",
+      isbn: "",
+      url: "",
     },
     {
       year: "2025",
       type: "article",
       title: "Leveraging ICT to Enhance Bioenergy Production from Agricultural Waste: A Systematic Review",
       venue: "Gunung Djati Conference Series, 61(1), 77-88",
-      url: "https://doi.org/10.15575/gdcs.v61i1.3269",
+      doi: "10.15575/gdcs.v61i1.3269",
+      isbn: "",
+      url: "",
     },
     {
       year: "2024",
       type: "article",
       title: "Backend Architectures for IoT Integration in Remote Patient Monitoring Systems: A Systematic Literature Review",
-      venue: "ICE3IS 2024, IEEE",
+      venue: "2024 4th International Conference on Electronic and Electrical Engineering and Intelligent System (ICE3IS), IEEE",
+      doi: "10.1109/ICE3IS62977.2024.10775905",
+      isbn: "",
       url: "",
     },
     {
@@ -761,14 +1225,18 @@ const PORTFOLIO = {
       type: "article",
       title: "Business Process Management in IT Company: Systematic Literature Review",
       venue: "SITEKNIK, 1(2), 57-67",
-      url: "https://doi.org/10.5281/zenodo.14715015",
+      doi: "10.5281/zenodo.14715015",
+      isbn: "",
+      url: "",
     },
     {
       year: "2023",
       type: "article",
       title: "Implementation of MVC Architecture on RESTful API for Monitoring Covid-19 Patient Condition Parameters using Laravel Framework with Waterfall Method",
-      venue: "ICOEINS 2023, Atlantis Press (Springer Nature)",
-      url: "https://doi.org/10.2991/978-94-6463-340-5_23",
+      venue: "Proceedings of ICOEINS 2023, Atlantis Press (Springer Nature), 258-270",
+      doi: "10.2991/978-94-6463-340-5_23",
+      isbn: "",
+      url: "",
     },
   ],
   scholar: "", // isi dengan alamat profil Google Scholar, contoh: "https://scholar.google.com/citations?user=XXXX"
