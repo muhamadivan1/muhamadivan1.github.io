@@ -9,6 +9,7 @@
  *   C. Logika demo adapter (pemetaan, validasi, deduplikasi)
  *   D. Pengurutan proyek dari GitHub (memakai data tiruan di tests/fixtures)
  *   E. Starting XI: membaca tech stack dari README profil dan menyusun formasi
+ *   F. Versi 2.1: urutan pin, status, kategori, dan identitas publikasi (DOI/ISBN)
  */
 
 import assert from "node:assert/strict";
@@ -66,10 +67,10 @@ await test("setiap proyek lengkap dan id-nya unik", () => {
   for (const project of PORTFOLIO.projects) {
     assert.ok(!ids.has(project.id), `id proyek ganda: ${project.id}`);
     ids.add(project.id);
-    assert.ok(["backend", "web", "data", "ai"].includes(project.category), `${project.id}: kategori tidak dikenal`);
+    assert.ok(["backend", "energy", "ai", "data", "app"].includes(project.category), `${project.id}: kategori tidak dikenal`);
     assert.ok(Number.isInteger(project.boost) && project.boost >= 0 && project.boost <= 40, `${project.id}: boost harus 0 sampai 40`);
     assert.equal(typeof project.repoName, "string", `${project.id}: repoName harus ada (boleh "")`);
-    assert.ok(["done", "active", "prototype"].includes(project.status), `${project.id}: status tidak dikenal`);
+    assert.ok(Gh.STATUSES.includes(project.status), `${project.id}: status tidak dikenal`);
     assert.ok(project.stack.length > 0, `${project.id}: stack kosong`);
     for (const field of ["tagline", "problem", "solution", "role", "highlights"]) {
       assertBilingual(project[field], `${project.id}.${field}`);
@@ -177,8 +178,9 @@ await test("tanpa data GitHub, semua proyek kurasi tetap tampil", () => {
   assert.equal(offline.length, PORTFOLIO.projects.length);
 });
 
-await test("skor diurutkan dari terbesar ke terkecil", () => {
-  for (let i = 1; i < ranked.length; i += 1) assert.ok(ranked[i - 1].score >= ranked[i].score, `${ranked[i - 1].name} < ${ranked[i].name}`);
+await test("di luar proyek yang di-pin, skor diurutkan dari terbesar ke terkecil", () => {
+  const rest = ranked.filter((p) => !p.pinned);
+  for (let i = 1; i < rest.length; i += 1) assert.ok(rest[i - 1].score >= rest[i].score, `${rest[i - 1].name} < ${rest[i].name}`);
 });
 
 await test("proyek tesis berada di urutan pertama", () => {
@@ -186,8 +188,8 @@ await test("proyek tesis berada di urutan pertama", () => {
 });
 
 await test("repo baru di GitHub otomatis masuk daftar proyek", () => {
-  assert.ok(names.includes("huawei-aiops-telemetry-sentinel"));
-  assert.ok(names.includes("aiops-lab"));
+  assert.ok(names.includes("contoh-api-baru"));
+  assert.ok(names.includes("contoh-listrik"));
 });
 
 await test("repo kurasi tidak muncul dua kali dan link diambil dari GitHub", () => {
@@ -208,15 +210,16 @@ await test("repo otomatis di bawah skor minimum tersaring", () => {
 });
 
 await test("topik featured menaikkan repo ke atas", () => {
-  const boosted = REPOS.map((r) => (r.name === "map-kuliah" ? { ...r, topics: ["featured"] } : r));
+  const boosted = REPOS.map((r) => (r.name === "contoh-listrik" ? { ...r, topics: ["featured"] } : r));
   const list = Gh.buildProjectList(PORTFOLIO.projects, boosted, PORTFOLIO.ranking, TODAY);
-  const before = names.indexOf("map-kuliah");
-  const after = list.findIndex((p) => p.name === "map-kuliah");
+  const before = names.indexOf("contoh-listrik");
+  const after = list.findIndex((p) => p.name === "contoh-listrik");
   assert.ok(after < before, `posisi ${before} -> ${after}`);
 });
 
 await test("kategori repo otomatis terbaca, dan topik category-xxx bisa memaksa", () => {
-  assert.equal(ranked.find((p) => p.name === "aiops-lab").category, "ai");
+  assert.equal(ranked.find((p) => p.name === "contoh-api-baru").category, "backend");
+  assert.equal(ranked.find((p) => p.name === "contoh-listrik").category, "energy");
   const forced = Gh.categorize({ name: "x", topics: ["category-data"] }, PORTFOLIO.ranking);
   assert.equal(forced, "data");
 });
@@ -227,7 +230,7 @@ await test("setiap skor punya alasan yang bisa dibaca", () => {
 
 await test("aktivitas terbaru diurutkan berdasarkan waktu push, tanpa fork", () => {
   const latest = Gh.latestRepos(REPOS, 6).map((r) => r.name);
-  assert.equal(latest[0], "map-kuliah");
+  assert.equal(latest[0], "muhamadivan1"); // push terakhir di data tiruan
   assert.ok(!latest.includes("contoh-fork"));
   assert.equal(latest.length, 6);
 });
@@ -307,6 +310,104 @@ await test("inisial dipakai bila ikon gagal dimuat", () => {
   assert.equal(TechStack.initials("FastAPI"), "FA");
   assert.equal(TechStack.initials("scikit-learn"), "SL");
   assert.equal(TechStack.initials("GitHub Actions"), "GA");
+});
+
+console.log("\nF. Versi 2.1: pin, status, kategori, dan publikasi");
+
+await test("proyek yang di-pin tampil paling atas sesuai urutan pin", () => {
+  const pins = PORTFOLIO.ranking.pinned.map((n) => n.toLowerCase());
+  const top = ranked.slice(0, pins.length).map((p) => (p.repoName || p.id).toLowerCase());
+  assert.deepEqual(top, pins);
+  ranked.slice(0, pins.length).forEach((p, i) => {
+    assert.equal(p.pinned, true);
+    assert.equal(p.pinIndex, i);
+  });
+  assert.ok(ranked.slice(pins.length).every((p) => !p.pinned), "proyek lain tidak boleh berlabel pin");
+});
+
+await test("urutan pin tetap sama walau GitHub tidak bisa dihubungi", () => {
+  const offline = Gh.buildProjectList(PORTFOLIO.projects, null, PORTFOLIO.ranking, TODAY);
+  const pins = PORTFOLIO.ranking.pinned.map((n) => n.toLowerCase());
+  assert.deepEqual(offline.slice(0, pins.length).map((p) => (p.repoName || p.id).toLowerCase()), pins);
+});
+
+await test("setiap nama di daftar pin benar-benar ada di proyek kurasi", () => {
+  for (const pin of PORTFOLIO.ranking.pinned) {
+    const found = PORTFOLIO.projects.some((p) => [p.repoName, p.id].some((k) => k && k.toLowerCase() === pin.toLowerCase()));
+    assert.ok(found, `${pin} tidak ditemukan di projects`);
+  }
+});
+
+await test("pin cocok tanpa membedakan huruf besar dan kecil, dan bisa memakai id proyek", () => {
+  assert.equal(Gh.pinIndexOf({ repoName: "desa-digital-api" }, ["Desa-Digital-API"]), 0);
+  assert.equal(Gh.pinIndexOf({ id: "lifetrack", repoName: "" }, ["x", "lifetrack"]), 1);
+  assert.equal(Gh.pinIndexOf({ id: "lain", repoName: "lain" }, ["x"]), -1);
+});
+
+await test("repo yang di-pin tetap tampil walau belum punya deskripsi di GitHub", () => {
+  const config = { ...PORTFOLIO.ranking, pinned: ["contoh-tanpa-deskripsi"] };
+  const extra = [...REPOS, { ...REPOS[0], name: "contoh-tanpa-deskripsi", description: "", topics: [] }];
+  const list = Gh.buildProjectList([], extra, config, TODAY);
+  assert.equal(list[0].name, "contoh-tanpa-deskripsi");
+});
+
+await test("status diambil dari data.js, arsip GitHub, atau topik status-xxx", () => {
+  assert.equal(Gh.statusOf({ status: "done" }), "done");
+  assert.equal(Gh.statusOf({ status: "", archived: true }), "archived");
+  assert.equal(Gh.statusOf({ topics: ["status-learning"] }), "learning");
+  assert.equal(Gh.statusOf({ topics: ["status-ngawur"] }), "", "status tidak dikenal harus kosong");
+  assert.equal(ranked.find((p) => p.name === "contoh-api-baru").status, "active");
+});
+
+await test("setiap kategori dan status punya teks di kedua bahasa", () => {
+  const categories = new Set(ranked.map((p) => p.category));
+  for (const lang of ["id", "en"]) {
+    for (const c of categories) assert.ok(UI_TEXT[lang][`filter_${c}`], `${lang}.filter_${c} kosong`);
+    for (const st of Gh.STATUSES) assert.ok(UI_TEXT[lang][`status_${st}`], `${lang}.status_${st} kosong`);
+  }
+});
+
+await test("penghitung per kategori dan status sama dengan jumlah proyek", () => {
+  const byCategory = Gh.countBy(ranked, "category");
+  const byStatus = Gh.countBy(ranked, "status");
+  const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+  assert.equal(sum(byCategory), ranked.length);
+  assert.equal(sum(byStatus), ranked.length);
+});
+
+await test("nama fungsi dan konstanta global tidak bentrok antar file JavaScript", () => {
+  // Semua file di assets/js dimuat sebagai <script> biasa, jadi berbagi satu ruang
+  // nama global. Bila dua file punya "function statusOf", yang dimuat terakhir
+  // diam-diam menimpa yang pertama. Test ini mencegah kesalahan seperti itu.
+  const files = ["data.js", "i18n.js", "adapter-demo.js", "github-projects.js", "tech-stack.js", "app.js"];
+  const seen = new Map();
+  for (const file of files) {
+    const code = fs.readFileSync(new URL(`../assets/js/${file}`, import.meta.url), "utf8");
+    const names = [...code.matchAll(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|^(?:const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm)].map((m) => m[1] || m[2]);
+    for (const name of names) {
+      assert.ok(!seen.has(name) || seen.get(name) === file, `"${name}" ada di ${seen.get(name)} dan ${file}`);
+      seen.set(name, file);
+    }
+  }
+});
+
+await test("publikasi punya DOI atau ISBN dengan format yang benar", () => {
+  for (const pub of PORTFOLIO.publications) {
+    assert.ok(pub.doi || pub.isbn, `${pub.title}: belum punya DOI atau ISBN`);
+    if (pub.doi) assert.match(pub.doi, /^10\.\d{4,9}\/\S+$/, `${pub.title}: DOI tidak valid`);
+    if (pub.doi) assert.ok(!pub.doi.startsWith("http"), `${pub.title}: tulis DOI tanpa https://doi.org/`);
+    if (pub.isbn) assert.match(pub.isbn, /^97[89]-\d{1,5}-\d{1,7}-\d{1,7}-\d$/, `${pub.title}: ISBN tidak valid`);
+  }
+  const ieee = PORTFOLIO.publications.find((p) => /ICE3IS/.test(p.venue));
+  assert.equal(ieee.doi, "10.1109/ICE3IS62977.2024.10775905");
+});
+
+await test("digit periksa ISBN-13 benar (mencegah salah ketik)", () => {
+  for (const pub of PORTFOLIO.publications.filter((p) => p.isbn)) {
+    const digits = pub.isbn.replace(/-/g, "").split("").map(Number);
+    const total = digits.slice(0, 12).reduce((sum, d, i) => sum + d * (i % 2 === 0 ? 1 : 3), 0);
+    assert.equal((10 - (total % 10)) % 10, digits[12], `${pub.title}: digit terakhir ISBN salah`);
+  }
 });
 
 console.log(`\nHasil: ${passed} lulus, ${failed} gagal\n`);
