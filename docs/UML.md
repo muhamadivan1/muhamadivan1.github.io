@@ -389,3 +389,55 @@ stateDiagram-v2
     note right of Umum: kartu proyek memakai kolom plain
     note right of Teknis: kartu proyek memakai tagline teknis
 ```
+
+## 9. Tambahan versi 2.1
+
+### 9.1 Class Diagram: pin dan status proyek
+
+```mermaid
+classDiagram
+    class GithubProjects {
+        <<module>>
+        +STATUSES string[]
+        +statusOf(item) string
+        +pinIndexOf(item, pinned) number
+        +compareProjects(a, b) number
+        +countBy(projects, field) Object
+        +buildProjectList(curated, repos, config, now) RankedProject[]
+    }
+    class Ranking {
+        +string[] pinned
+        +string[] exclude
+        +number maxVisible
+        +number minScore
+    }
+    class RankedProject {
+        +string id
+        +string name
+        +string category
+        +string status
+        +boolean pinned
+        +number pinIndex
+        +number score
+        +string[] reasons
+    }
+    GithubProjects ..> Ranking : membaca
+    GithubProjects ..> RankedProject : membuat
+```
+
+### 9.2 Activity Diagram: menyaring proyek
+
+```mermaid
+flowchart TD
+    A([Pengunjung membuka bagian Proyek]) --> B[Proyek yang di-pin tampil paling atas]
+    B --> C{Pilih filter?}
+    C -- kategori --> D[activeFilter diganti]
+    C -- status --> E[activeStatus diganti]
+    C -- tidak --> H
+    D --> F[Kartu disaring dengan kedua filter]
+    E --> F
+    F --> G[Angka di setiap tombol dihitung ulang]
+    G --> H[Klik kartu untuk membuka detail]
+    H --> I[Detail menampilkan status, kategori, pin, dan tanggal push]
+    I --> J([Selesai])
+```

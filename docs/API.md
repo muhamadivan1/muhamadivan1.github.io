@@ -142,3 +142,25 @@ GET https://cdn.simpleicons.org/{slug}/{warna}
 | `buildFormation(stack)` | Hasil `parseTechStack` | `{ gk, def, mid, fwd, bench }` |
 | `initials(name)` | Nama teknologi | Dua huruf, contoh `"FA"` untuk FastAPI |
 | `countTech(stack)` | Hasil `parseTechStack` | Jumlah teknologi |
+
+## 4. Tambahan versi 2.1: `GithubProjects`
+
+| Fungsi atau konstanta | Masukan | Keluaran |
+|---|---|---|
+| `STATUSES` | | `["done", "active", "prototype", "learning", "archived"]` |
+| `statusOf(item)` | Proyek kurasi atau repo | Status dari `data.js`, lalu arsip GitHub, lalu topik `status-xxx`, atau `""` |
+| `pinIndexOf(item, pinned)` | Proyek dan `ranking.pinned` | Posisi pin mulai dari 0, atau -1. Tidak membedakan huruf besar dan kecil |
+| `compareProjects(a, b)` | Dua proyek terskor | Angka untuk `Array.sort`: pin, lalu skor, lalu tanggal push, lalu nama |
+| `countBy(projects, field)` | Daftar proyek dan nama kolom | Jumlah per nilai, misalnya `{ done: 9, active: 4 }` |
+
+`buildProjectList` kini juga mengisi `pinned`, `pinIndex`, dan `status` di setiap proyek.
+
+### Topik GitHub untuk status
+
+| Topik | Status |
+|---|---|
+| `status-done` | Selesai |
+| `status-active` | Dikembangkan |
+| `status-prototype` | Prototipe |
+| `status-learning` | Proyek belajar |
+| `status-archived` | Diarsipkan (atau arsipkan repository di GitHub) |

@@ -106,7 +106,8 @@ Website ini menjawab ketiganya dengan satu halaman yang menampilkan proyek berik
 | 1.1 | Proyek otomatis dari GitHub dengan urutan relevansi (FR-15 sampai FR-18) |
 | 1.2 | Dokumentasi lengkap dan panduan GitHub |
 | 2.0 | Desain ulang, Starting XI dari README profil, gaya baca Umum dan Teknis, papan skor, publikasi (FR-19 sampai FR-26) |
-| 2.1 | Tangkapan layar di detail proyek dan tombol unduh CV |
+| 2.1 | Urutan pin GitHub, filter status, kategori rapi, proyek lengkap dari GitHub, DOI dan ISBN publikasi (FR-27 sampai FR-32) |
+| 2.2 | Tangkapan layar di detail proyek dan tombol unduh CV |
 | 1.3 | Halaman studi kasus Flowbeat dengan diagram arsitektur |
 
 ## 9. Tambahan versi 2.0
@@ -141,3 +142,25 @@ Versi 1 sudah memperbarui daftar proyek otomatis, tetapi tech stack masih dituli
 - Tidak memakai logo, nama dagang, atau aset resmi klub sepak bola. Unsur sepak bola hanya berupa konsep (formasi, papan skor, garis lapangan) dan warna biru.
 - Font disimpan di repo, sehingga tidak bergantung Google Fonts.
 - README diambil dari raw.githubusercontent.com, bukan GitHub API, sehingga tidak memakan kuota 60 permintaan per jam.
+
+## 10. Tambahan versi 2.1
+
+### Latar belakang
+
+Setelah versi 2.0, beberapa repository di GitHub belum punya cerita lengkap di website, urutannya belum sama dengan proyek yang di-pin di profil GitHub, dan perekrut tidak bisa membedakan proyek yang sudah selesai dengan yang masih dikerjakan. Satu artikel IEEE dan dua buku juga belum punya identitas yang bisa dicek (DOI atau ISBN).
+
+### Kebutuhan fungsional baru
+
+| ID | Kebutuhan |
+|---|---|
+| FR-27 | Proyek di `ranking.pinned` tampil paling atas sesuai urutan pin, dengan label Disematkan |
+| FR-28 | Setiap proyek punya status: Selesai, Dikembangkan, Prototipe, Proyek belajar, atau Diarsipkan |
+| FR-29 | Pengunjung bisa menyaring proyek berdasarkan kategori dan status sekaligus, dan angka di tombol sesuai jumlah kartu yang muncul |
+| FR-30 | Kategori: Backend dan API, Sistem kelistrikan, AI dan AIOps, Data dan analitik, Aplikasi web dan mobile |
+| FR-31 | Detail proyek menampilkan status, kategori, label pin, dan tanggal push terakhir |
+| FR-32 | Setiap publikasi menampilkan DOI (artikel) atau ISBN (buku) yang bisa disalin |
+
+### Kebutuhan non-fungsional baru
+
+- Status dan kategori ditulis jujur. Proyek latihan diberi status Proyek belajar, bukan Selesai.
+- Semua angka di cerita proyek (jumlah test, jumlah soal, dan sebagainya) diambil dari README dan kode repository masing-masing.

@@ -83,9 +83,9 @@ flowchart LR
     R["Repository publik<br/>GitHub API"] --> F["Saring<br/>fork, arsip, exclude,<br/>tanpa deskripsi"] --> M
     M --> S["Skor<br/>kurasi + relevansi profil<br/>+ topik + bukti + keaktifan"]
     S --> T{"Repo otomatis<br/>skor >= minScore?"}
-    T -- ya --> O["Urutkan skor terbesar"]
+    T -- ya --> O["Urutkan: pin dulu,<br/>lalu skor terbesar"]
     T -- tidak --> X["Tidak tampil"]
-    O --> V["6 teratas tampil,<br/>sisanya lewat Tampilkan semua"]
+    O --> V["8 teratas tampil,<br/>sisanya lewat Tampilkan semua"]
 ```
 
 Skor dibuat transparan: setiap proyek membawa daftar `reasons`, misalnya `+40 kurasi | +35 relevan (api, laravel, canonical)`. Tabelnya muncul di Console saat alamat diberi `?ranking`. Semua bobot ada di `PORTFOLIO.ranking`, sehingga urutan bisa disetel tanpa mengubah kode.
@@ -190,3 +190,21 @@ Keputusan desain:
 | Warna dan logo diambil dari URL badge shields.io di README | Satu sumber kebenaran: warna di website sama dengan di profil GitHub |
 | Ikon dari Simple Icons dengan inisial sebagai cadangan | Ikon yang tidak tersedia (misalnya IBM) tetap tampil rapi |
 | Gaya baca diatur atribut `data-read` di `<html>` | Teks statis cukup disembunyikan lewat CSS, teks dinamis dipilih di JavaScript |
+
+## 10. Tambahan versi 2.1: pin, status, dan kategori
+
+```mermaid
+flowchart LR
+    D["data.js<br/>ranking.pinned"] --> P["pinIndexOf<br/>posisi pin atau -1"]
+    S["status di data.js<br/>arsip GitHub<br/>topik status-xxx"] --> ST["statusOf<br/>status seragam"]
+    P --> C["compareProjects<br/>pin dulu, lalu skor,<br/>lalu tanggal push"]
+    ST --> F["Filter kategori + status<br/>di app.js"]
+    C --> F --> K["Kartu dengan label<br/>status dan Disematkan"]
+```
+
+| Keputusan | Alasan |
+|---|---|
+| Daftar pin ditulis manual di `data.js` | GitHub REST API tanpa login tidak menyediakan daftar pin. Daftar pin hanya ada di GraphQL API yang wajib memakai token, dan token tidak boleh ditaruh di website statis |
+| Pin bisa memakai nama repository atau id proyek | Proyek yang belum punya repository tetap bisa disematkan |
+| Status punya satu sumber kebenaran (`GithubProjects.STATUSES`) | `app.js` dan test memakai daftar yang sama, jadi tidak ada label yang tertinggal saat status baru ditambah |
+| Test memeriksa nama global antar file | Semua file dimuat sebagai `<script>` biasa dan berbagi ruang nama global. Saat pengembangan, `statusOf` di `app.js` sempat menimpa `statusOf` di `github-projects.js`, sehingga semua status kosong. Test ini mencegah kesalahan serupa |

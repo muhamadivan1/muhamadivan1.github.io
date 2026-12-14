@@ -100,3 +100,43 @@ Hasil yang diharapkan: `Hasil: 33 lulus, 0 gagal`. Test bagian E memakai salinan
 | GitHub API, README, dan ikon diblokir | 11 pemain dari cadangan dengan inisial, pesan cadangan tampil, 8 proyek kurasi tampil, tidak ada galat |
 
 Catatan: pengujian di lingkungan pembuatan tidak bisa menjangkau GitHub secara langsung, jadi permintaan ke GitHub diganti data tiruan. Periksa UM-17 setelah di-push.
+
+## 6. Tambahan versi 2.1
+
+### Test otomatis baru (total 44)
+
+| ID | Bagian | Yang diuji |
+|---|---|---|
+| TA-34 | F. Pin | Proyek yang di-pin tampil paling atas sesuai urutan pin, proyek lain tidak berlabel pin |
+| TA-35 | F. Pin | Urutan pin tetap sama walau GitHub tidak bisa dihubungi |
+| TA-36 | F. Pin | Setiap nama di daftar pin ada di proyek kurasi |
+| TA-37 | F. Pin | Pin tidak membedakan huruf besar dan kecil, dan bisa memakai id proyek |
+| TA-38 | F. Pin | Repo yang di-pin tetap tampil walau belum punya deskripsi |
+| TA-39 | F. Status | Status dari data.js, arsip GitHub, atau topik `status-xxx`, status tidak dikenal menjadi kosong |
+| TA-40 | F. Teks | Setiap kategori dan status punya teks di kedua bahasa |
+| TA-41 | F. Filter | Jumlah per kategori dan per status sama dengan jumlah proyek |
+| TA-42 | F. Kode | Nama fungsi dan konstanta global tidak bentrok antar file |
+| TA-43 | F. Publikasi | Setiap publikasi punya DOI atau ISBN dengan format benar, DOI IEEE sesuai |
+| TA-44 | F. Publikasi | Digit periksa ISBN-13 benar |
+
+TA-02 kini memeriksa kategori `backend`, `energy`, `ai`, `data`, `app` dan lima status. TA "skor diurutkan" kini hanya berlaku untuk proyek yang tidak di-pin.
+
+### Uji manual baru
+
+| ID | Skenario | Langkah | Hasil yang diharapkan |
+|---|---|---|---|
+| UM-21 | Urutan pin | Buka bagian Proyek, bandingkan dengan bagian Pinned di github.com/muhamadivan1 | Enam kartu pertama berlabel Disematkan dengan urutan yang sama |
+| UM-22 | Filter status | Klik **Dikembangkan** | Hanya proyek berstatus Dikembangkan, angka di tombol kategori ikut berubah |
+| UM-23 | Dua filter | Pilih **Dikembangkan** lalu **Backend dan API** | Hanya proyek yang cocok dengan keduanya, misalnya Rutin |
+| UM-24 | Detail proyek | Buka proyek yang di-pin | Baris info berisi status, kategori, Disematkan, dan tanggal push |
+| UM-25 | Publikasi | Buka bagian Publikasi, klik **Buka** di artikel IEEE | DOI tampil sebagai teks dan tautan membuka halaman IEEE Xplore |
+
+### Hasil uji versi 2.1.0 (14 Desember 2026)
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `npm test` | 44 lulus, 0 gagal |
+| Browser desktop, data GitHub tiruan berisi 15 repository asli | Urutan kartu: Flowbeat, Pantau Distribusi, AIOps Telemetry Sentinel, AIOps Lab, Desa Digital API, Kasir Toko Mahyu, lalu proyek berskor. Tidak ada galat di Console |
+| Filter Dikembangkan | Kasir Toko Mahyu, Rutin, Latihan SKD CPNS, CPNS 2026 |
+| Dikembangkan + Backend dan API | Rutin |
+| HP 390 px | Kedua baris filter turun ke bawah dengan rapi, tanpa gulir ke samping |

@@ -69,8 +69,8 @@ Repository publik baru otomatis muncul di bagian Proyek jika punya **deskripsi**
     | `portfolio` | Menambah skor 10 |
     | `featured` | Menambah skor 25, untuk proyek andalan |
     | `hide-portfolio` | Menyembunyikan dari bagian Proyek |
-    | `category-data`, `category-ai`, `category-backend`, `category-web` | Memaksa kategori filter |
-    | `status-done`, `status-active`, `status-prototype` | Menampilkan label status |
+    | `category-backend`, `category-energy`, `category-ai`, `category-data`, `category-app` | Memaksa kategori filter |
+    | `status-done`, `status-active`, `status-prototype`, `status-learning`, `status-archived` | Menampilkan label status |
 
 5. Klik **Save changes**. Website ikut berubah paling lama 30 menit kemudian (masa cache), atau langsung jika dibuka di tab baru.
 
@@ -153,3 +153,30 @@ Setiap proyek kurasi wajib punya kolom `plain` (diperiksa `npm test`). Tulis sat
 ### Menambah publikasi
 
 Tambahkan objek di `publications` pada `data.js`. Isi `url` dengan alamat DOI lengkap (`https://doi.org/...`), atau `""` bila belum ada. Isi `scholar` dengan alamat profil Google Scholar agar tombolnya muncul.
+
+## 7. Tambahan versi 2.1
+
+### Menyamakan urutan dengan pin GitHub
+
+1. Di github.com/muhamadivan1, klik **Customize your pins** dan pilih sampai enam repository.
+2. Buka `assets/js/data.js`, cari `pinned:` di dalam `ranking`, lalu tulis nama repository dengan urutan yang sama persis:
+
+    ```js
+    pinned: [
+      "flowbeat-tesis",
+      "pantau-distribusi",
+      // dan seterusnya
+    ],
+    ```
+
+3. Jalankan `npm test`. Test TA-36 gagal bila ada nama yang salah ketik.
+
+Daftar ini perlu ditulis manual karena GitHub hanya memberikan daftar pin lewat API yang wajib memakai token login.
+
+### Mengubah status proyek
+
+Ubah kolom `status` di proyek yang bersangkutan: `done`, `active`, `prototype`, `learning`, atau `archived`. Untuk repository yang tidak ada di `data.js`, pasang topik `status-xxx` di GitHub. Repository yang diarsipkan di GitHub otomatis tidak tampil.
+
+### Menambah publikasi dengan DOI atau ISBN
+
+Tulis DOI tanpa `https://doi.org/`, misalnya `doi: "10.1109/ICE3IS62977.2024.10775905"`. Untuk buku, isi `isbn` dan `url` halaman penerbit. Test memeriksa format DOI dan digit terakhir ISBN.

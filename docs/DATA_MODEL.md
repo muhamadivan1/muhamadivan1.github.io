@@ -228,3 +228,35 @@ erDiagram
 ### PLAYER (hasil `TechStack.buildFormation`)
 
 Setiap pemain adalah TECH_ITEM ditambah `category` (kategori README), `role` (`language`, `backend`, `frontend`, `data`, `database`, `testing`, `devops`, `tools`, `ai`), dan `isNew` (ada di daftar `recent`). Formasi berbentuk `{ gk, def[4], mid[3], fwd[3], bench[{ name, items }] }`.
+
+## 7. Tambahan versi 2.1
+
+### Nilai yang diizinkan di PROJECT
+
+| Kolom | Nilai |
+|---|---|
+| `category` | `backend` (Backend dan API), `energy` (Sistem kelistrikan), `ai` (AI dan AIOps), `data` (Data dan analitik), `app` (Aplikasi web dan mobile) |
+| `status` | `done` (Selesai), `active` (Dikembangkan), `prototype` (Prototipe), `learning` (Proyek belajar), `archived` (Diarsipkan) |
+
+### Kolom baru di RANKING
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `pinned` | `string[]` | Nama repository atau id proyek, urut seperti pin di profil GitHub |
+
+### Kolom baru di RANKED_PROJECT
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `pinned` | `boolean` | `true` bila proyek ada di `ranking.pinned` |
+| `pinIndex` | `number` | Posisi di daftar pin mulai dari 0, atau -1 |
+| `status` | `string` | Hasil `GithubProjects.statusOf`, salah satu nilai di atas atau `""` |
+| `archived` | `boolean` | Diambil dari GitHub untuk proyek kurasi yang repository-nya ditemukan |
+
+### Kolom PUBLICATION (menggantikan versi 2.0)
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `doi` | `string` | Nomor DOI tanpa `https://doi.org/`, misalnya `10.1109/ICE3IS62977.2024.10775905`. Tautan dibuat otomatis |
+| `isbn` | `string` | ISBN-13 dengan tanda hubung, untuk buku. Digit terakhirnya diperiksa oleh test |
+| `url` | `string` | Dipakai hanya bila tidak ada DOI, misalnya halaman penerbit buku |
