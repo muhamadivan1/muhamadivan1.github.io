@@ -2,6 +2,27 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). Versi terbaru di paling atas.
 
+## [2.1.0] - 2026-12-14
+
+### Ditambahkan
+- Urutan proyek mengikuti pin profil GitHub (`ranking.pinned`) dengan label **Disematkan**, sisanya tetap diurutkan dengan skor
+- Filter status (Selesai, Dikembangkan, Prototipe, Proyek belajar, Diarsipkan) di samping filter kategori, dengan angka yang mengikuti kedua filter
+- Dua status baru: Proyek belajar dan Diarsipkan
+- Kategori baru Sistem kelistrikan, dan nama kategori Aplikasi web dan mobile
+- Sembilan proyek kurasi dari GitHub: AIOps Telemetry Sentinel, AIOps Lab, Desa Digital API, Posko Gangguan, Izin Kerja, Rutin, Latihan SKD CPNS, CPNS 2026, dan Map Kuliah
+- Baris info di detail proyek: status, kategori, label pin, dan tanggal push terakhir
+- DOI dan ISBN di setiap publikasi, termasuk DOI IEEE 10.1109/ICE3IS62977.2024.10775905 dan ISBN dua buku Yayasan Kita Menulis
+- 11 test baru (total 44), termasuk test yang mencegah nama fungsi global bentrok antar file
+
+### Diubah
+- Kategori `web` menjadi `app`, aturan kategori otomatis kini mengenali proyek kelistrikan lebih dulu
+- Kata kunci profil ditambah kelompok sistem kelistrikan dan telemetri
+- Repository profil `muhamadivan1` dikecualikan dari bagian Proyek
+- Link repository Pantau Distribusi, Kasir Toko Mahyu, dan Rekap Lamaran diisi, beserta demo Rekap Lamaran
+
+### Diperbaiki
+- Gerbang Telemetri dan LifeTrack tidak lagi menunggu repository yang belum ada di GitHub
+
 ## [2.0.0] - 2026-12-13
 
 ### Ditambahkan

@@ -32,13 +32,17 @@ Website portofolio pribadi saya sebagai lulusan S2 Sistem Informasi Telkom Unive
 - **Responsif** sampai layar HP (lapangan otomatis diputar tegak), ramah keyboard, menghormati pengaturan kurangi animasi
 - **Font disimpan di repo** (Archivo dan Source Sans 3, SIL OFL), tidak bergantung Google Fonts
 
-| Gaya baca Umum | Gaya baca Teknis |
+| Proyek, gaya baca Umum (pin GitHub di atas) | Gaya baca Teknis, filter status Dikembangkan |
 |---|---|
 | ![Umum](docs/screenshots/03-proyek-umum.png) | ![Teknis](docs/screenshots/04-proyek-teknis.png) |
 
 | Detail proyek | Aktivitas terbaru |
 |---|---|
 | ![Detail proyek](docs/screenshots/05-detail-proyek.png) | ![Aktivitas](docs/screenshots/06-aktivitas.png) |
+
+| Publikasi dengan DOI dan ISBN | |
+|---|---|
+| ![Publikasi](docs/screenshots/11-publikasi.png) | |
 
 | Tema terang, bahasa Inggris | Tampilan HP |
 |---|---|
@@ -58,7 +62,10 @@ Urutan di dalam kategori mengikuti README, yang sudah diurutkan dari teknologi y
 
 ## Cara proyek diurutkan
 
-Bagian Proyek menggabungkan proyek kurasi di `assets/js/data.js` dengan semua repository publik di GitHub, lalu memberi skor pada setiap proyek.
+Bagian Proyek menggabungkan proyek kurasi di `assets/js/data.js` dengan semua repository publik di GitHub. Urutannya mengikuti dua aturan:
+
+1. **Proyek yang disematkan (pinned) selalu paling atas**, persis sesuai urutan di `ranking.pinned`. Daftar ini disamakan dengan repository yang di-pin di profil GitHub, dan kartunya berlabel **Disematkan**.
+2. **Sisanya diurutkan dengan skor** relevansi berikut.
 
 | Komponen skor | Nilai | Sumber |
 |---|---|---|
@@ -75,25 +82,39 @@ Aturan tampil:
 
 - Fork, repository yang diarsip, repository tanpa deskripsi, nama di `ranking.exclude`, dan repository bertopik `hide-portfolio` tidak tampil.
 - Repository otomatis harus mencapai skor minimal `ranking.minScore` (bawaan 15). Proyek kurasi selalu tampil.
+- Repository yang di-pin tetap tampil walau belum punya deskripsi di GitHub.
 - Kategori repository otomatis dibaca dari kata kuncinya, atau dipaksa dengan topik seperti `category-data`.
+- Status repository otomatis dibaca dari topik `status-xxx`, dan repository yang diarsip berstatus Diarsipkan.
 - Delapan proyek teratas tampil lebih dulu (kartu pertama selebar dua kolom). Sisanya muncul lewat tombol **Tampilkan semua**.
 
 Untuk melihat skor dan alasannya, buka `https://muhamadivan1.github.io/?ranking`, tekan `F12`, lalu buka tab **Console**.
 
 ## Proyek yang ditampilkan
 
-| Proyek | Ringkasan | Teknologi utama |
-|---|---|---|
-| Flowbeat | Model integrasi data berbasis API untuk Remote Patient Monitoring (tesis S2) | Laravel 11, REST API, MySQL, PHPUnit, k6 |
-| Pantau Distribusi | Dasbor pemantauan penyulang 20 kV, SAIDI dan SAIFI | FastAPI, React, SQLAlchemy |
-| Gerbang Telemetri | Gateway Modbus TCP ke REST API dengan store and forward | Go, Modbus TCP |
-| Kasir Toko Mahyu | Aplikasi kasir offline-first untuk toko kelontong keluarga | JavaScript, IndexedDB, PWA |
-| LifeTrack | Habit tracker dan financial tracker | Python, Flask, SQLite, pytest |
-| Rekap Lamaran | Pelacak lamaran kerja dua bahasa | JavaScript, SheetJS |
-| Accident Compensation Data Review | Rekonsiliasi dan analisis data publik santunan kecelakaan | SQL, pandas, Excel |
-| Sistem Pesanan Penggilingan Padi | Prototipe pemesanan jasa giling padi | JavaScript |
+Kategori: **Backend dan API**, **Sistem kelistrikan**, **AI dan AIOps**, **Data dan analitik**, **Aplikasi web dan mobile**.
+Status: **Selesai**, **Dikembangkan**, **Prototipe**, **Proyek belajar**, **Diarsipkan**.
 
-Daftar di atas adalah proyek kurasi. Repository lain di GitHub ditambahkan otomatis sesuai aturan pengurutan.
+| Urutan | Proyek | Kategori | Status | Repository |
+|---|---|---|---|---|
+| Pin 1 | Flowbeat (tesis S2) | Backend dan API | Selesai | `flowbeat-tesis` |
+| Pin 2 | Pantau Distribusi | Sistem kelistrikan | Selesai | `pantau-distribusi` |
+| Pin 3 | AIOps Telemetry Sentinel | AI dan AIOps | Prototipe | `huawei-aiops-telemetry-sentinel` |
+| Pin 4 | AIOps Lab | AI dan AIOps | Proyek belajar | `aiops-lab` |
+| Pin 5 | Desa Digital API | Backend dan API | Proyek belajar | `Desa-Digital-API` |
+| Pin 6 | Kasir Toko Mahyu | Aplikasi web dan mobile | Dikembangkan | `kasir-toko-mahyu` |
+| Skor | Posko Gangguan | Sistem kelistrikan | Selesai | `posko-gangguan` |
+| Skor | Izin Kerja & Pemadaman Terencana | Sistem kelistrikan | Selesai | `izin-kerja` |
+| Skor | Rekap Lamaran | Aplikasi web dan mobile | Selesai | `rekap-lamaran` |
+| Skor | Rutin | Backend dan API | Dikembangkan | `rutin` |
+| Skor | Latihan SKD CPNS | Aplikasi web dan mobile | Dikembangkan | `latihan-skd-cpns` |
+| Skor | CPNS 2026 (Web dan HP) | Aplikasi web dan mobile | Dikembangkan | `cpns-app` |
+| Skor | Map Kuliah | Aplikasi web dan mobile | Selesai | `map-kuliah` |
+| Skor | Gerbang Telemetri | Sistem kelistrikan | Selesai | belum di GitHub |
+| Skor | LifeTrack | Aplikasi web dan mobile | Selesai | belum di GitHub |
+| Skor | Accident Compensation Data Review | Data dan analitik | Selesai | belum di GitHub |
+| Skor | Sistem Pesanan Penggilingan Padi | Aplikasi web dan mobile | Prototipe | belum di GitHub |
+
+Urutan baris "Skor" bisa bergeser sedikit karena ikut menghitung kapan repository terakhir di-push. Repository lain di GitHub ditambahkan otomatis sesuai aturan pengurutan.
 
 ## Cara menjalankan
 
@@ -123,7 +144,7 @@ Butuh Node.js versi 18 atau lebih baru. Tidak ada dependensi yang perlu dipasang
 npm test
 ```
 
-Ada 33 test yang memeriksa kelengkapan data, kelengkapan teks dua bahasa, logika demo adapter, pengurutan proyek, dan penyusunan Starting XI. Test memakai data tiruan di `tests/fixtures` (daftar repository dan salinan README profil), jadi tidak butuh internet.
+Ada 44 test yang memeriksa kelengkapan data, kelengkapan teks dua bahasa, logika demo adapter, pengurutan proyek (termasuk urutan pin dan status), penyusunan Starting XI, nama global yang tidak boleh bentrok antar file, serta format DOI dan ISBN publikasi. Test memakai data tiruan di `tests/fixtures` (daftar repository dan salinan README profil), jadi tidak butuh internet.
 
 ## Mengubah isi
 
@@ -161,7 +182,7 @@ boost: 15,             // 0 sampai 40, makin besar makin ke atas
 │   │   └── app.js             Menggambar halaman dan menangani interaksi
 │   └── img/favicon.svg
 ├── tests/
-│   ├── run-tests.mjs          33 test otomatis
+│   ├── run-tests.mjs          44 test otomatis
 │   └── fixtures/              Data GitHub tiruan dan salinan README profil
 ├── docs/
 │   ├── PRD.md                 Product Requirements Document
@@ -171,7 +192,7 @@ boost: 15,             // 0 sampai 40, makin besar makin ke atas
 │   ├── bpmn/                  Berkas .bpmn (bisa diedit) dan gambarnya
 │   ├── DATA_MODEL.md          ERD dan kamus data
 │   ├── API.md                 GitHub REST API dan fungsi publik tiap modul
-│   ├── TEST_PLAN.md           Rencana uji, 33 test otomatis, uji manual
+│   ├── TEST_PLAN.md           Rencana uji, 44 test otomatis, uji manual
 │   ├── PANDUAN_MENJALANKAN.md Cara menjalankan dan mengubah isi
 │   └── screenshots/
 ├── tools/build_bpmn.py        Pembuat berkas BPMN

@@ -4,7 +4,8 @@ Panduan ini berisi semua urutan commit dan push untuk website portofolio di http
 
 | Bagian | Isi | Kapan dipakai |
 |---|---|---|
-| [V2](#v2-pembaruan-ke-v200) | Pembaruan ke v2.0.0 (desain ulang, Starting XI, gaya baca) | **Sekarang** |
+| [V21](#v21-pembaruan-ke-v210) | Pembaruan ke v2.1.0 (urutan pin, status, kategori, proyek lengkap, DOI dan ISBN) | **Sekarang** |
+| [V2](#v2-pembaruan-ke-v200) | Pembaruan ke v2.0.0 (desain ulang, Starting XI, gaya baca) | Sudah dilakukan, disimpan sebagai riwayat |
 | [A](#a-pembaruan-ke-v120) | Pembaruan ke v1.2.0 (proyek otomatis dari GitHub dan dokumentasi lengkap) | Sudah dilakukan, disimpan sebagai riwayat |
 | [B](#b-memperbarui-website-sehari-hari) | Memperbarui website sehari-hari | Setiap ada perubahan kecil berikutnya |
 | [C](#c-membuat-ulang-dari-nol) | Membuat ulang repository dari nol | Hanya jika repository terhapus atau ingin mulai ulang |
@@ -22,6 +23,95 @@ Format pesan commit mengikuti [Conventional Commits](https://www.conventionalcom
 | `test` | Menambah atau mengubah test |
 | `docs` | Dokumentasi |
 | `chore` | Persiapan dan pengaturan proyek |
+
+---
+
+## V21. Pembaruan ke v2.1.0
+
+### V21.1 Berkas yang berubah
+
+| Status | Berkas |
+|---|---|
+| Diubah | `assets/js/github-projects.js`, `assets/js/data.js`, `assets/js/i18n.js`, `assets/js/app.js`, `assets/css/style.css`, `index.html` |
+| Diubah | `tests/run-tests.mjs`, `tests/fixtures/github-repos.json` |
+| Diubah | `README.md`, `CHANGELOG.md`, `package.json`, `PANDUAN_GITHUB.md`, 7 berkas di `docs/` |
+| Baru | `docs/screenshots/11-publikasi.png` |
+| Diganti | `docs/screenshots/03-proyek-umum.png`, `04-proyek-teknis.png`, `05-detail-proyek.png` |
+| Dihapus | 6 tangkapan layar versi 1 yang masih tertinggal di repo (`beranda-gelap.png`, `beranda-terang-en.png`, `command-palette.png`, `detail-proyek.png`, `mobile.png`, `proyek-urut.png`) |
+
+### V21.2 Siapkan folder
+
+1. Buka Git Bash di folder repository `muhamadivan1.github.io`, lalu jalankan `git pull`.
+2. Ekstrak `portofolio-v21.zip`. Isinya dua folder: `portofolio-v21` (website) dan `profil-readme-v21` (README profil, lihat V21.5). Salin **isi** folder `portofolio-v21` ke folder repository. Pilih **Replace** untuk semua berkas.
+3. Hapus 6 tangkapan layar lama yang disebut di tabel atas dari folder `docs/screenshots` (atau biarkan, perintah di bawah ikut menghapusnya).
+
+### V21.3 Sepuluh commit, siap copas sekaligus
+
+Salin seluruh blok ini ke Git Bash. Tanda `&&` membuat proses langsung berhenti bila ada langkah yang gagal, jadi tidak ada yang ter-push setengah jalan.
+
+```bash
+npm test && \
+git rm -q --ignore-unmatch docs/screenshots/beranda-gelap.png docs/screenshots/beranda-terang-en.png docs/screenshots/command-palette.png docs/screenshots/detail-proyek.png docs/screenshots/mobile.png docs/screenshots/proyek-urut.png && \
+git commit -m "chore: hapus tangkapan layar versi 1 yang sudah tidak dipakai" && \
+git add assets/js/github-projects.js && \
+git commit -m "feat: urutkan proyek sesuai pin GitHub dan seragamkan status proyek" && \
+git add assets/js/data.js && \
+git commit -m "feat: lengkapi proyek dari GitHub, kategori baru, daftar pin, serta DOI dan ISBN publikasi" && \
+git add assets/js/i18n.js && \
+git commit -m "feat: teks dua bahasa untuk kategori, status, dan label Disematkan" && \
+git add index.html assets/js/app.js && \
+git commit -m "feat: filter status, label Disematkan, info detail proyek, dan DOI di publikasi" && \
+git add assets/css/style.css && \
+git commit -m "style: tampilan filter status, label pin, status baru, dan baris DOI" && \
+git add tests/run-tests.mjs tests/fixtures/github-repos.json && \
+git commit -m "test: uji urutan pin, status, nama global, serta format DOI dan ISBN" && \
+git add docs/PRD.md docs/ARCHITECTURE.md docs/UML.md docs/DATA_MODEL.md docs/API.md docs/TEST_PLAN.md docs/PANDUAN_MENJALANKAN.md && \
+git commit -m "docs: perbarui PRD, arsitektur, UML, model data, API, dan rencana uji untuk v2.1" && \
+git add -A docs/screenshots && \
+git commit -m "docs: perbarui tangkapan layar proyek dan tambah tangkapan layar publikasi" && \
+git add README.md CHANGELOG.md package.json PANDUAN_GITHUB.md && \
+git commit -m "docs: perbarui README, changelog, dan panduan GitHub untuk rilis 2.1.0" && \
+git status && \
+git push && \
+git tag -a v2.1.0 -m "Portofolio v2.1.0" && \
+git push origin v2.1.0
+```
+
+Catatan:
+
+- Bila `npm test` belum bisa dijalankan karena Node.js belum terpasang, hapus baris pertama.
+- Bila proses berhenti dengan pesan `nothing to commit`, berarti isi commit itu sudah ada di GitHub. Hapus baris yang sudah lewat, lalu jalankan sisa bloknya.
+- Commit pertama (`chore`) akan berhenti bila 6 berkas lama itu sudah tidak ada. Dalam hal itu, mulai dari baris `git add assets/js/github-projects.js`.
+
+### V21.4 Yang perlu dicek setelah tayang
+
+Buka https://muhamadivan1.github.io di tab Incognito, lalu cek:
+
+| Cek | Yang diharapkan |
+|---|---|
+| Enam kartu pertama | Berlabel **Disematkan** dan urutannya sama dengan bagian Pinned di profil GitHub |
+| Filter **Status** | Ada Selesai, Dikembangkan, Prototipe, Proyek belajar. Angka di tombol berubah saat filter lain dipilih |
+| Detail proyek | Baris info berisi status, kategori, Disematkan, dan tanggal push |
+| Publikasi | Artikel IEEE menampilkan `DOI 10.1109/ICE3IS62977.2024.10775905`, buku menampilkan ISBN |
+
+Bila urutan pin di GitHub berbeda, samakan daftar `pinned` di `assets/js/data.js` (lihat `docs/PANDUAN_MENJALANKAN.md` bagian 7), lalu commit dengan pesan `chore: samakan urutan pin dengan profil GitHub`.
+
+### V21.5 README profil GitHub (repository `muhamadivan1`)
+
+DOI artikel IEEE dan ISBN kedua buku juga perlu ditambahkan ke README profil. Berkas `README.md` yang sudah diperbarui ada di folder `profil-readme-v21` di dalam zip.
+
+Repository profil ikut diubah GitHub Action setiap hari, jadi **selalu `git pull` dulu** sebelum mengganti berkas:
+
+```bash
+cd ~/muhamadivan1 && \
+git pull && \
+cp /lokasi/ekstrak/profil-readme-v21/README.md README.md && \
+git add README.md && \
+git commit -m "docs: tambah DOI artikel IEEE dan ISBN dua buku di daftar publikasi" && \
+git push
+```
+
+Ganti `~/muhamadivan1` dengan lokasi folder repository profil di laptop Anda, dan `/lokasi/ekstrak` dengan folder hasil ekstrak zip.
 
 ---
 
