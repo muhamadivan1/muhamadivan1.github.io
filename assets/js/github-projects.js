@@ -6,15 +6,24 @@
  *   1. Proyek kurasi di data.js  -> punya cerita lengkap (masalah, solusi, peran)
  *   2. Repository publik GitHub  -> selalu mengikuti apa yang terakhir di-push
  *
- * Keduanya digabung, lalu DIURUTKAN berdasarkan skor relevansi dengan profil
- * lulusan S2 Sistem Informasi (bukan berdasarkan tanggal seperti bagian
- * "Aktivitas GitHub terbaru").
+ * Keduanya digabung, lalu DIURUTKAN dengan dua aturan:
+ *
+ *   1. Proyek yang DISEMATKAN (pinned) selalu paling atas, persis mengikuti
+ *      urutan di PORTFOLIO.ranking.pinned. Daftar ini disamakan dengan
+ *      repository yang di-pin di halaman profil GitHub.
+ *   2. Sisanya diurutkan berdasarkan skor relevansi dengan profil lulusan
+ *      S2 Sistem Informasi (bukan berdasarkan tanggal seperti bagian
+ *      "Aktivitas GitHub terbaru").
  *
  * Skor = bobot kurasi + kecocokan kata kunci profil + topik GitHub
  *        + bukti kualitas (deskripsi, demo, bintang) + keaktifan
  *
- * Semua angka bobot dan kata kunci diatur di data.js (PORTFOLIO.ranking),
- * jadi urutan bisa disetel tanpa mengubah file ini.
+ * Setiap proyek juga punya STATUS yang seragam (lihat bagian 3b):
+ *   done = selesai, active = masih dikembangkan, prototype = prototipe,
+ *   learning = proyek belajar, archived = diarsipkan.
+ *
+ * Semua angka bobot, kata kunci, dan daftar pin diatur di data.js
+ * (PORTFOLIO.ranking), jadi urutan bisa disetel tanpa mengubah file ini.
  *
  * File ini berisi logika murni (tanpa DOM dan tanpa fetch) agar bisa diuji
  * lewat Node.js. Pengambilan data dari GitHub ada di app.js.
@@ -78,7 +87,8 @@ function isEligible(repo, config) {
 
 /**
  * Kategori dipilih dari aturan pertama yang cocok di config.categoryRules.
- * Urutan aturan penting: "ai" dicek sebelum "data", "data" sebelum "backend".
+ * Urutan aturan penting (lihat ranking.categoryRules di data.js): "energy",
+ * lalu "ai", "backend", dan "data". Aturan pertama yang cocok yang dipakai.
  * Topik GitHub "category-xxx" (misal category-data) selalu menang.
  */
 function categorize(item, config) {
@@ -89,6 +99,79 @@ function categorize(item, config) {
     if (rule.keywords.some((k) => found.has(k))) return rule.category;
   }
   return config.defaultCategory;
+}
+
+/* --------------------------------------------------------------------------
+ * 3b. Status proyek
+ * ------------------------------------------------------------------------ */
+
+/**
+ * Daftar status yang dikenal, sekaligus urutan tampilnya di tombol filter.
+ * Status lain (salah ketik, atau topik GitHub yang tidak dikenal) dianggap
+ * kosong supaya tidak muncul label aneh di kartu.
+ */
+const STATUSES = ["done", "active", "prototype", "learning", "archived"];
+
+/**
+ * Tentukan status satu proyek.
+ *
+ * Urutan sumber (yang pertama ditemukan dipakai):
+ *   1. Kolom status di data.js (proyek kurasi), karena Anda yang paling tahu.
+ *   2. Repository yang diarsipkan di GitHub otomatis "archived".
+ *   3. Topik GitHub "status-xxx", misalnya status-active atau status-done.
+ *   4. Selain itu kosong ("").
+ *
+ * @param {Object} item  proyek kurasi atau repo yang sudah dinormalisasi
+ * @returns {string} salah satu isi STATUSES, atau ""
+ */
+function statusOf(item) {
+  const fromData = String(item.status || "").toLowerCase();
+  if (STATUSES.includes(fromData)) return fromData;
+  if (item.archived) return "archived";
+  const topic = (item.topics || []).find((t) => t.startsWith("status-"));
+  const fromTopic = topic ? topic.replace("status-", "") : "";
+  return STATUSES.includes(fromTopic) ? fromTopic : "";
+}
+
+/* --------------------------------------------------------------------------
+ * 3c. Proyek yang disematkan (pinned)
+ * ------------------------------------------------------------------------ */
+
+/**
+ * Posisi proyek di daftar pin, mulai dari 0. Mengembalikan -1 bila tidak di-pin.
+ *
+ * Daftar pin boleh berisi nama repository GitHub (misal "flowbeat-tesis")
+ * atau id proyek di data.js (misal "lifetrack" untuk proyek tanpa repo).
+ * Pencocokan tidak membedakan huruf besar dan kecil.
+ *
+ * @param {Object} item  proyek yang punya repoName dan/atau id
+ * @param {string[]} pinned  PORTFOLIO.ranking.pinned
+ */
+function pinIndexOf(item, pinned) {
+  const list = (pinned || []).map((name) => String(name).toLowerCase());
+  const keys = [item.repoName, item.id].filter(Boolean).map((k) => String(k).toLowerCase());
+  for (const key of keys) {
+    const index = list.indexOf(key);
+    if (index !== -1) return index;
+  }
+  return -1;
+}
+
+/**
+ * Pembanding untuk Array.sort.
+ *   1. Proyek yang di-pin di depan, sesuai urutan pin.
+ *   2. Lalu skor tertinggi.
+ *   3. Bila skor sama, yang paling baru di-push.
+ *   4. Bila masih sama, urut abjad supaya hasilnya selalu tetap (stabil).
+ */
+function compareProjects(a, b) {
+  const pinA = a.pinIndex === -1 ? Infinity : a.pinIndex;
+  const pinB = b.pinIndex === -1 ? Infinity : b.pinIndex;
+  if (pinA !== pinB) return pinA - pinB;
+  if (b.score !== a.score) return b.score - a.score;
+  const pushed = new Date(b.pushedAt || 0) - new Date(a.pushedAt || 0);
+  if (pushed !== 0) return pushed;
+  return a.name.localeCompare(b.name);
 }
 
 /* --------------------------------------------------------------------------
@@ -185,14 +268,16 @@ function buildProjectList(curated, rawRepos, config, now = new Date()) {
         pushedAt: repo ? repo.pushedAt : null,
         repo: repo ? repo.url : p.repo, // link dari GitHub selalu yang terbaru
         demo: p.demo || (repo ? repo.homepage : ""),
+        archived: repo ? repo.archived : false,
       };
     });
 
   // B. Repository yang belum ada di data.js, otomatis menjadi proyek baru.
   const fromGithub = repos
-    .filter((r) => !used.has(r.repoName.toLowerCase()) && isEligible(r, config))
+    // Repo yang di-pin tetap ikut walau belum punya deskripsi, karena Anda sendiri
+    // yang memilihnya untuk dipajang di profil GitHub.
+    .filter((r) => !used.has(r.repoName.toLowerCase()) && (isEligible(r, config) || (!r.fork && pinIndexOf(r, config.pinned) !== -1)))
     .map((r) => {
-      const statusTopic = r.topics.find((t) => t.startsWith("status-"));
       return {
         id: `gh-${r.repoName}`,
         source: "github",
@@ -200,7 +285,7 @@ function buildProjectList(curated, rawRepos, config, now = new Date()) {
         repoName: r.repoName,
         tagline: r.descriptionText,
         descriptionText: r.descriptionText,
-        status: statusTopic ? statusTopic.replace("status-", "") : "",
+        status: "", // diisi oleh statusOf() di langkah C (dari topik status-xxx)
         year: yearRange(r.createdAt, r.pushedAt),
         // Kolom teknologi: bahasa utama + topik, tanpa topik penanda.
         stack: [r.language, ...r.topics.filter((t) => !isMarkerTopic(t, config))].filter(Boolean),
@@ -215,16 +300,27 @@ function buildProjectList(curated, rawRepos, config, now = new Date()) {
       };
     });
 
-  // C. Beri kategori dan skor, lalu urutkan.
+  // C. Lengkapi setiap proyek dengan kategori, status, posisi pin, dan skor.
   return [...fromCurated, ...fromGithub]
     .map((item) => {
       const { score, reasons } = scoreItem(item, config, now);
-      return { ...item, category: item.category || categorize(item, config), score, reasons };
+      const pinIndex = pinIndexOf(item, config.pinned);
+      return {
+        ...item,
+        category: item.category || categorize(item, config),
+        status: statusOf(item),
+        pinned: pinIndex !== -1, // dipakai app.js untuk menampilkan label "Disematkan"
+        pinIndex,
+        score,
+        reasons: pinIndex !== -1 ? [`pin ke-${pinIndex + 1}`, ...reasons] : reasons,
+      };
     })
-    // Repo otomatis harus mencapai skor minimum (misal repo latihan kursus tersaring).
-    // Proyek kurasi selalu tampil karena sudah Anda pilih sendiri.
-    .filter((item) => item.source === "curated" || item.score >= (config.minScore || 0))
-    .sort((a, b) => b.score - a.score || new Date(b.pushedAt || 0) - new Date(a.pushedAt || 0) || a.name.localeCompare(b.name));
+    // D. Saring. Repo otomatis harus mencapai skor minimum (misal repo latihan
+    //    kursus tersaring), kecuali repo itu di-pin. Proyek kurasi selalu tampil
+    //    karena sudah Anda pilih sendiri.
+    .filter((item) => item.source === "curated" || item.pinned || item.score >= (config.minScore || 0))
+    // E. Urutkan: pin dulu, lalu skor (lihat compareProjects di bagian 3c).
+    .sort(compareProjects);
 }
 
 /** Topik yang hanya berfungsi sebagai penanda, tidak ditampilkan sebagai teknologi. */
@@ -241,7 +337,30 @@ function latestRepos(rawRepos, limit = 6) {
     .slice(0, limit);
 }
 
-const GithubProjects = { normalizeRepo, isEligible, categorize, scoreItem, buildProjectList, latestRepos, yearRange };
+/** Hitung jumlah proyek per nilai kolom tertentu, misal per kategori atau per status. */
+function countBy(projects, field) {
+  const counts = {};
+  for (const project of projects) {
+    const key = project[field] || "";
+    counts[key] = (counts[key] || 0) + 1;
+  }
+  return counts;
+}
+
+const GithubProjects = {
+  STATUSES,
+  normalizeRepo,
+  isEligible,
+  categorize,
+  statusOf,
+  pinIndexOf,
+  compareProjects,
+  scoreItem,
+  buildProjectList,
+  latestRepos,
+  yearRange,
+  countBy,
+};
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = GithubProjects;
