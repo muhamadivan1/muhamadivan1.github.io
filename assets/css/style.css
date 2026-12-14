@@ -643,6 +643,32 @@ html[data-read="tech"] .only-plain {
   font-size: 0.8rem;
   color: var(--muted);
 }
+/* Dua baris filter (kategori dan status), masing-masing dengan label di kiri. */
+.filter-rows {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.4rem;
+}
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.8rem;
+}
+.filter-row .chips {
+  margin-bottom: 0; /* jarak bawah sudah diatur .filter-rows */
+}
+.filter-label {
+  min-width: 4.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+/* Tombol status sedikit lebih kecil supaya filter kategori tetap jadi yang utama. */
+.chips-small .chip {
+  padding: 0.32rem 0.7rem;
+  font-size: 0.84rem;
+}
 .project-grid {
   list-style: none;
   margin: 0;
@@ -683,9 +709,41 @@ html[data-read="tech"] .only-plain {
   color: var(--muted);
   font-size: 0.88rem;
 }
+.project-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* Label "Disematkan": warna emas seperti ban kapten, tanda proyek andalan. */
+.pin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.pin-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
 .project-name {
   font: 800 1.45rem/1.1 var(--font-display);
   font-stretch: 82%;
+}
+/* Nama kategori di bawah judul kartu. */
+.project-cat {
+  margin-top: -0.4rem;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 .project-grid li:first-child .project-name {
   font-size: 1.9rem;
@@ -729,12 +787,24 @@ html[data-read="tech"] .only-plain {
 .status-prototype::before {
   background: var(--gold);
 }
+.status-learning::before {
+  background: #a78bfa; /* ungu muda: proyek belajar */
+}
+.status-archived::before {
+  background: transparent;
+  border: 1px solid var(--muted); /* lingkaran kosong: tidak dirawat lagi */
+}
 .source-github {
   color: var(--muted);
   font-size: 0.82rem;
 }
 .more {
   margin-top: 1.4rem;
+}
+/* Atribut hidden harus selalu menang. Tanpa ini, display:inline-flex dari .btn
+   membuat tombol "Tampilkan semua" tetap muncul walau proyeknya sudah tampil semua. */
+[hidden] {
+  display: none !important;
 }
 
 /* 7. STARTING XI ----------------------------------------------------------- */
@@ -1186,6 +1256,14 @@ textarea,
   color: var(--muted);
   font-size: 0.92rem;
 }
+/* DOI atau ISBN, dalam huruf kode supaya mudah dibaca dan disalin. */
+.pub-id {
+  display: block;
+  margin-top: 0.3rem;
+  font: 500 0.8rem/1.4 var(--font-code);
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
 .contact {
   background:
     radial-gradient(700px 300px at 10% 110%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 70%),
@@ -1263,6 +1341,17 @@ textarea,
 .dialog-head p {
   color: var(--muted);
   margin-top: 0.4rem;
+}
+/* Baris info di bawah judul dialog: status, kategori, pin, tanggal push. */
+.dialog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin: 0;
+  padding: 0.8rem 1.5rem 0;
+  color: var(--muted);
+  font-size: 0.88rem;
 }
 .dialog-body {
   padding: 1.2rem 1.5rem;
