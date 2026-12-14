@@ -188,35 +188,88 @@ function renderBoard() {
  * 4. PROYEK
  * ====================================================================== */
 
+/*
+ * Dua filter bekerja bersamaan:
+ *   activeFilter  -> kategori (Backend, Kelistrikan, AI, Data, Aplikasi)
+ *   activeStatus  -> status (Selesai, Dikembangkan, Prototipe, Proyek belajar, Diarsipkan)
+ * Proyek tampil bila cocok dengan KEDUANYA. "all" berarti tidak menyaring.
+ */
 let activeFilter = "all";
+let activeStatus = "all";
 let showAllProjects = false;
-const FILTERS = ["all", "backend", "web", "data", "ai"];
-const KNOWN_STATUS = ["done", "active", "prototype"];
+
+// Urutan tombol kategori. Kategori yang tidak punya proyek otomatis disembunyikan.
+const FILTERS = ["all", "backend", "energy", "ai", "data", "app"];
+
+// Daftar status diambil dari github-projects.js supaya hanya ada satu sumber kebenaran.
+const KNOWN_STATUS = GithubProjects.STATUSES;
 
 /** Daftar proyek terurut. Diisi ulang setiap kali data GitHub berhasil diambil. */
 let projectList = GithubProjects.buildProjectList(PORTFOLIO.projects, null, PORTFOLIO.ranking);
 
-function renderFilters() {
-  const countOf = (key) => (key === "all" ? projectList.length : projectList.filter((p) => p.category === key).length);
+/** Apakah proyek lolos kedua filter? Dipakai oleh daftar proyek dan penghitung tombol. */
+function matchesFilters(project, category = activeFilter, status = activeStatus) {
+  const okCategory = category === "all" || project.category === category;
+  const okStatus = status === "all" || project.status === status;
+  return okCategory && okStatus;
+}
+
+/**
+ * Satu baris tombol filter (chip).
+ * @param {string} containerId  id elemen pembungkus di index.html
+ * @param {string[]} keys       nilai setiap tombol, "all" selalu di depan
+ * @param {string} active       nilai yang sedang dipilih
+ * @param {Function} label      mengubah nilai menjadi teks tombol
+ * @param {Function} count      menghitung jumlah proyek untuk nilai itu
+ * @param {Function} onPick     dijalankan saat tombol ditekan
+ */
+function renderChipRow(containerId, keys, active, label, count, onPick) {
   fill(
-    $("#project-filters"),
-    FILTERS.filter((key) => key === "all" || countOf(key) > 0).map((key) =>
-      el(
-        "button",
-        {
-          type: "button",
-          class: "chip",
-          "aria-pressed": String(key === activeFilter),
-          onclick: () => {
-            activeFilter = key;
-            renderFilters();
-            renderProjects();
+    $(containerId),
+    keys
+      .filter((key) => key === "all" || count(key) > 0) // sembunyikan tombol yang isinya nol
+      .map((key) =>
+        el(
+          "button",
+          {
+            type: "button",
+            class: "chip",
+            "aria-pressed": String(key === active), // dibaca pembaca layar sebagai tombol aktif
+            onclick: () => onPick(key),
           },
-        },
-        I18n.t(`filter_${key}`),
-        el("span", { class: "chip-count" }, countOf(key)),
+          label(key),
+          el("span", { class: "chip-count" }, count(key)),
+        ),
       ),
-    ),
+  );
+}
+
+function renderFilters() {
+  // Angka di tombol kategori dihitung dengan memperhitungkan status yang sedang dipilih,
+  // dan sebaliknya, supaya angka selalu sama dengan jumlah kartu yang akan muncul.
+  renderChipRow(
+    "#project-filters",
+    FILTERS,
+    activeFilter,
+    (key) => I18n.t(`filter_${key}`),
+    (key) => projectList.filter((p) => matchesFilters(p, key, activeStatus)).length,
+    (key) => {
+      activeFilter = key;
+      renderFilters();
+      renderProjects();
+    },
+  );
+  renderChipRow(
+    "#project-status-filters",
+    ["all", ...KNOWN_STATUS],
+    activeStatus,
+    (key) => (key === "all" ? I18n.t("filter_status_all") : I18n.t(`status_${key}`)),
+    (key) => projectList.filter((p) => matchesFilters(p, activeFilter, key)).length,
+    (key) => {
+      activeStatus = key;
+      renderFilters();
+      renderProjects();
+    },
   );
 }
 
@@ -226,14 +279,26 @@ function cardTextOf(project) {
   return I18n.pick(project.tagline);
 }
 
-function statusOf(project) {
+/** Label status berwarna, misal "Selesai". null bila status tidak dikenal. */
+function statusBadgeOf(project) {
   if (!KNOWN_STATUS.includes(project.status)) return null;
   return el("span", { class: `status status-${project.status}` }, I18n.t(`status_${project.status}`));
 }
 
+/** Label kecil "Disematkan" untuk proyek yang di-pin di profil GitHub. */
+function pinBadgeOf(project) {
+  if (!project.pinned) return null;
+  return el("span", { class: "pin-badge", title: I18n.t("pinned_hint") }, I18n.t("pinned"));
+}
+
 function renderProjects() {
-  if (activeFilter !== "all" && !projectList.some((p) => p.category === activeFilter)) activeFilter = "all";
-  const filtered = projectList.filter((p) => activeFilter === "all" || p.category === activeFilter);
+  // Bila kombinasi filter ternyata kosong (misal setelah data GitHub berubah), kembali ke "Semua".
+  if (!projectList.some((p) => matchesFilters(p))) {
+    activeFilter = "all";
+    activeStatus = "all";
+    renderFilters();
+  }
+  const filtered = projectList.filter((p) => matchesFilters(p));
   const limit = PORTFOLIO.ranking.maxVisible;
   const visible = showAllProjects ? filtered : filtered.slice(0, limit);
 
@@ -246,8 +311,15 @@ function renderProjects() {
         el(
           "button",
           { type: "button", class: "project", onclick: () => openProject(project.id) },
-          el("span", { class: "project-top" }, statusOf(project) || el("span", { class: "source-github" }, "GitHub"), el("span", {}, project.year)),
+          // Baris atas kartu: status (atau label GitHub untuk repo otomatis), pin, dan tahun.
+          el(
+            "span",
+            { class: "project-top" },
+            el("span", { class: "project-badges" }, statusBadgeOf(project) || el("span", { class: "source-github" }, "GitHub"), pinBadgeOf(project)),
+            el("span", {}, project.year),
+          ),
           el("span", { class: "project-name" }, project.name),
+          el("span", { class: "project-cat" }, I18n.t(`filter_${project.category}`)),
           el("span", { class: "project-text" }, cardTextOf(project)),
           el("span", { class: "project-stack" }, project.stack.slice(0, 5).map((s) => el("code", { class: "tag" }, s))),
         ),
@@ -296,6 +368,15 @@ function openProject(id) {
       { class: "dialog-head" },
       el("div", {}, el("h2", { id: "dialog-title" }, project.name), el("p", {}, I18n.pick(project.tagline))),
       el("button", { type: "button", class: "tool", onclick: () => dialog.close(), "aria-label": I18n.t("detail_close") }, "Esc"),
+    ),
+    // Baris info singkat: status, kategori, label pin, dan tanggal push terakhir dari GitHub.
+    el(
+      "p",
+      { class: "dialog-meta" },
+      statusBadgeOf(project),
+      el("span", { class: "tag" }, I18n.t(`filter_${project.category}`)),
+      pinBadgeOf(project),
+      project.pushedAt ? el("span", { class: "dialog-updated" }, `${I18n.t("github_updated")} ${formatDate(project.pushedAt)}`) : null,
     ),
     el("div", { class: "dialog-body" }, body),
     project.repo || project.demo
@@ -559,19 +640,42 @@ function renderJourney() {
   );
 }
 
+/**
+ * Tautan utama sebuah publikasi.
+ * Urutan prioritas: DOI (paling resmi), lalu url biasa (misalnya halaman penerbit buku).
+ * Mengembalikan "" bila keduanya kosong, supaya tombol "Buka" tidak ditampilkan.
+ */
+function publicationLink(pub) {
+  if (pub.doi) return `https://doi.org/${pub.doi}`;
+  return pub.url || "";
+}
+
 function renderPublications() {
   fill(
     $("#pub-list"),
-    PORTFOLIO.publications.map((pub) =>
-      el(
+    PORTFOLIO.publications.map((pub) => {
+      const link = publicationLink(pub);
+
+      // Baris identitas: "DOI 10.xxx" untuk artikel, "ISBN 978-xxx" untuk buku.
+      // Ditampilkan sebagai teks juga (bukan hanya tautan) supaya perekrut bisa
+      // menyalinnya langsung ke formulir lamaran atau CV.
+      const ids = [pub.doi ? `DOI ${pub.doi}` : "", pub.isbn ? `ISBN ${pub.isbn}` : ""].filter(Boolean);
+
+      return el(
         "li",
         { class: "pub" },
         el("span", { class: "plain-year" }, pub.year),
         el("span", { class: "pub-type" }, I18n.t(pub.type === "book" ? "pubs_book" : "pubs_article")),
-        el("span", { class: "pub-main" }, el("span", { class: "pub-title" }, pub.title), el("span", { class: "pub-venue" }, pub.venue)),
-        pub.url ? externalLink(pub.url, I18n.t("pubs_open")) : el("span"),
-      ),
-    ),
+        el(
+          "span",
+          { class: "pub-main" },
+          el("span", { class: "pub-title" }, pub.title),
+          el("span", { class: "pub-venue" }, pub.venue),
+          ids.length ? el("code", { class: "pub-id" }, ids.join("  ")) : null,
+        ),
+        link ? externalLink(link, I18n.t("pubs_open")) : el("span"),
+      );
+    }),
   );
   fill($("#pubs-scholar"), PORTFOLIO.scholar ? externalLink(PORTFOLIO.scholar, I18n.t("pubs_scholar"), "btn btn-ghost") : null);
 }

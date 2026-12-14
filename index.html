@@ -162,7 +162,17 @@
               <button type="button" data-read-set="tech" data-i18n="read_tech">Teknis</button>
             </div>
           </div>
-          <div class="chips" id="project-filters" role="group" aria-label="Filter kategori"></div>
+          <!-- Dua baris filter: kategori dan status. Tombolnya dibuat oleh renderFilters() di app.js. -->
+          <div class="filter-rows">
+            <div class="filter-row">
+              <span class="filter-label" data-i18n="filter_category_label">Kategori</span>
+              <div class="chips" id="project-filters" role="group" aria-label="Filter kategori"></div>
+            </div>
+            <div class="filter-row">
+              <span class="filter-label" data-i18n="filter_status_label">Status</span>
+              <div class="chips chips-small" id="project-status-filters" role="group" aria-label="Filter status"></div>
+            </div>
+          </div>
           <ul class="project-grid" id="project-list"></ul>
           <button type="button" class="btn btn-ghost more" id="project-more" hidden></button>
         </div>
